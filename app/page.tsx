@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Speedometer from '@/components/Speedometer';
+import { CONVERSION_PAIRS } from '@/lib/conversion-engine';
 import { getBaseUrl } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -85,16 +86,15 @@ const FEATURES = [
       </svg>
     ),
     title: 'Privacy First',
-    description: 'Your GPS data never leaves your device. All speed calculations happen locally in your browser. No tracking.',
+    description: 'Your GPS coordinates are processed locally in your browser for speed measurement and are not sent to our servers by the speedometer tool.',
   },
 ];
 
-const TOOLS = [
-  { href: '/speed-converter/kmh-to-mph', label: 'km/h → mph', description: 'Convert kilometers per hour to miles per hour' },
-  { href: '/speed-converter/mph-to-kmh', label: 'mph → km/h', description: 'Convert miles per hour to kilometers per hour' },
-  { href: '/speed-converter/knots-to-kmh', label: 'Knots → km/h', description: 'Convert nautical knots to kilometers per hour' },
-  { href: '/speed-converter/mps-to-kmh', label: 'm/s → km/h', description: 'Convert meters per second to kilometers per hour' },
-];
+const TOOLS = CONVERSION_PAIRS.map((pair) => ({
+  href: `/speed-converter/${pair.slug}`,
+  label: pair.title,
+  description: `Convert ${pair.title} with a free calculator and reference chart`,
+}));
 
 const GUIDES = [
   { href: '/guides/how-gps-speed-works', title: 'How GPS Speed Works', description: 'Understand how satellites and Doppler frequency shift compute ground velocity.' },

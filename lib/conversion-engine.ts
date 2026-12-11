@@ -84,15 +84,17 @@ export function generateConversionTable(
  * Common conversion table values for each unit pair
  */
 export function getCommonValues(from: ConversionUnit, to: ConversionUnit): number[] {
+  // Include exact values commonly used in search queries as well as everyday values.
   const commonSets: Record<string, number[]> = {
-    'kmh-mph': [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 180, 200, 250, 300],
-    'mph-kmh': [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100, 120],
-    'knots-kmh': [1, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 500],
+    'kmh-mph': [1, 3, 5, 10, 15, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 110, 120, 130, 140, 150, 160, 180, 200, 250, 300],
+    'mph-kmh': [1, 3, 5, 10, 15, 20, 25, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100, 120],
+    'knots-kmh': [1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 500],
     'ms-kmh': [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 150, 200, 250, 340],
   };
 
   const key = `${from}-${to}`;
-  return commonSets[key] || [1, 5, 10, 20, 50, 100, 150, 200, 250, 500];
+  if (commonSets[key]) return commonSets[key];
+  return [1, 2, 3, 5, 10, 15, 20, 25, 30, 32, 40, 45, 50, 60, 75, 80, 90, 100, 120, 150, 200, 250, 300];
 }
 
 /**
@@ -125,4 +127,12 @@ export const CONVERSION_PAIRS: Array<{ from: ConversionUnit; to: ConversionUnit;
   { from: 'mph', to: 'kmh', slug: 'mph-to-kmh', title: 'mph to km/h' },
   { from: 'knots', to: 'kmh', slug: 'knots-to-kmh', title: 'Knots to km/h' },
   { from: 'ms', to: 'kmh', slug: 'mps-to-kmh', title: 'm/s to km/h' },
+  { from: 'kmh', to: 'knots', slug: 'kmh-to-knots', title: 'km/h to knots' },
+  { from: 'kmh', to: 'ms', slug: 'kmh-to-mps', title: 'km/h to m/s' },
+  { from: 'mph', to: 'knots', slug: 'mph-to-knots', title: 'mph to knots' },
+  { from: 'mph', to: 'ms', slug: 'mph-to-mps', title: 'mph to m/s' },
+  { from: 'knots', to: 'mph', slug: 'knots-to-mph', title: 'Knots to mph' },
+  { from: 'knots', to: 'ms', slug: 'knots-to-mps', title: 'Knots to m/s' },
+  { from: 'ms', to: 'mph', slug: 'mps-to-mph', title: 'm/s to mph' },
+  { from: 'ms', to: 'knots', slug: 'mps-to-knots', title: 'm/s to knots' },
 ];

@@ -31,12 +31,12 @@ export default function CookiePolicyPage() {
                 </tr>
                 <tr style={{ borderTop: '1px solid var(--border-primary)' }}>
                   <td className="px-4 py-3" style={{ color: 'var(--text-primary)' }}>Analytics</td>
-                  <td className="px-4 py-3">Understand site usage (if Google Analytics is enabled)</td>
+                  <td className="px-4 py-3">Used only if an analytics service is enabled in the deployed site</td>
                   <td className="px-4 py-3">Up to 2 years</td>
                 </tr>
                 <tr style={{ borderTop: '1px solid var(--border-primary)' }}>
                   <td className="px-4 py-3" style={{ color: 'var(--text-primary)' }}>Advertising</td>
-                  <td className="px-4 py-3">Serve relevant ads (if advertisements are shown)</td>
+                  <td className="px-4 py-3">Used only if an advertising service is enabled in the deployed site</td>
                   <td className="px-4 py-3">Varies by provider</td>
                 </tr>
               </tbody>

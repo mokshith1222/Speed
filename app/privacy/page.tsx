@@ -39,7 +39,7 @@ export default function PrivacyPage() {
 
           <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>3. Cookies & Local Storage</h2>
           <p>
-            We use minimal cookies and local storage:
+            The site may use local storage and, if enabled in a future deployment, cookies or similar technologies from analytics and advertising providers:
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Theme preference</strong> — stored in localStorage to remember your dark/light mode choice</li>
@@ -49,15 +49,12 @@ export default function PrivacyPage() {
 
           <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>4. Analytics</h2>
           <p>
-            We may use Google Analytics to understand how visitors use our website. Analytics collects anonymized data such as
-            page views, browser type, device type, and general location (country/region level — not precise GPS coordinates).
-            Google Analytics does not receive your precise location data from our speedometer tool.
+            If Google Analytics is enabled, it may collect usage information such as page views, browser and device information, and approximate location. The GPS coordinates used by the speedometer are processed in your browser and are not intentionally sent to Google Analytics by the speedometer feature. Check the live deployment and its third-party scripts for the services actually enabled.
           </p>
 
           <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>5. Advertising</h2>
           <p>
-            We may display advertisements through Google AdSense or similar services. These services may use cookies to serve
-            ads based on your browsing history. You can manage ad personalization through your Google account settings or by
+            If advertising is enabled through Google AdSense or another provider, that provider may use cookies or similar technologies to serve, measure, and personalize advertisements, subject to applicable consent and privacy requirements. You can manage ad personalization through your Google account settings or by
             visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: 'var(--brand-primary)' }}>Google Ads Settings</a>.
           </p>
 

@@ -5,16 +5,16 @@ import { CONVERSION_PAIRS } from '@/lib/conversion-engine';
 import { getBaseUrl } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Speed Converter — km/h, mph, Knots & m/s',
+  title: 'Speed Converter: km/h, kph, mph, knots & m/s',
   description:
-    'Free online speed converter. Instantly convert between km/h, mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
+    'Free online speed converter. Instantly convert between km/h (kph), mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
   alternates: {
     canonical: '/speed-converter',
   },
   openGraph: {
-    title: 'Speed Converter — km/h, mph, Knots & m/s',
+    title: 'Speed Converter: km/h, kph, mph, knots & m/s',
     description:
-      'Free online speed converter. Instantly convert between km/h, mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
+      'Free online speed converter. Instantly convert between km/h (kph), mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
     url: '/speed-converter',
     siteName: 'Speedometer',
     locale: 'en_US',
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Speed Converter — km/h, mph, Knots & m/s',
+    title: 'Speed Converter: km/h, kph, mph, knots & m/s',
     description:
-      'Convert between km/h, mph, knots, and m/s instantly with verified calculation formulas and tables.',
+      'Convert between km/h (kph), mph, knots, and m/s instantly with verified calculation formulas and tables.',
   },
 };
 
@@ -91,7 +91,7 @@ export default function SpeedConverterPage() {
               Speed Converter
             </h1>
             <p className="text-base max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-              Convert between kilometers per hour (km/h), miles per hour (mph), knots, and meters per second (m/s) instantly.
+              Convert between kilometers per hour (km/h, also called kph), miles per hour (mph), knots, and meters per second (m/s) instantly.
               Select your units, enter a velocity, and view exact mathematical results.
             </p>
           </div>

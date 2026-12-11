@@ -36,17 +36,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const fromFullName = UNITS[pair.from].fullName;
   const toFullName = UNITS[pair.to].fullName;
 
-  const title = `${pair.title} Converter — ${fromLabel} to ${toLabel}`;
-  const description = `Convert ${fromFullName} to ${toFullName} (${fromLabel} to ${toLabel}). Free online calculator with verified conversion formulas and reference table.`;
+  const pageTitle = `${pair.title} Converter | Free Calculator, Formula & Chart`;
+  const description = `Convert ${fromFullName} (${fromLabel}${pair.from === 'kmh' ? ', also called kph' : ''}) to ${toFullName} (${toLabel}). Free online speed calculator with verified conversion formula and reference chart.`;
 
   return {
-    title,
+    title: { absolute: pageTitle },
     description,
+    keywords: [
+      `${fromLabel} to ${toLabel}`,
+      `${fromLabel} to ${toLabel} converter`,
+      ...(pair.from === 'kmh' ? [`kph to ${toLabel}`, `kilometers per hour to ${toLabel}`] : []),
+      ...(pair.to === 'kmh' ? [`${fromLabel} to kph`] : []),
+    ],
     alternates: {
       canonical: `/speed-converter/${slug}`,
     },
     openGraph: {
-      title,
+      title: pageTitle,
       description,
       url: `/speed-converter/${slug}`,
       siteName: 'Speedometer',
@@ -55,7 +61,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: pageTitle,
       description,
     },
   };
@@ -260,6 +266,7 @@ export default async function ConversionPage({ params }: PageProps) {
             <p className="text-base max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
               Convert {fromUnit.fullName} ({fromUnit.label}) to {toUnit.fullName} ({toUnit.label}).
               Enter a value and get instant, accurate results with our verified calculation engine.
+              {(pair.from === 'kmh' || pair.to === 'kmh') && ' Kilometers per hour is also commonly abbreviated as kph.'}
             </p>
           </div>
 
@@ -281,7 +288,7 @@ export default async function ConversionPage({ params }: PageProps) {
       <section className="py-12 md:py-16" style={{ backgroundColor: 'var(--bg-secondary)' }} aria-labelledby="table-heading">
         <div className="container-main max-w-2xl">
           <h2 id="table-heading" className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-            {fromUnit.label} to {toUnit.label} Conversion Table
+            {fromUnit.label}{pair.from === 'kmh' ? ' (kph)' : ''} to {toUnit.label} Conversion Table
           </h2>
           <div
             className="rounded-xl overflow-hidden border"
@@ -291,7 +298,7 @@ export default async function ConversionPage({ params }: PageProps) {
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
                   <th className="px-5 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {fromUnit.label}
+                    {fromUnit.label}{pair.from === 'kmh' ? ' (kph)' : ''}
                   </th>
                   <th className="px-5 py-3 text-right font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {toUnit.label}

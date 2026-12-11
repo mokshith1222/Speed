@@ -40,6 +40,8 @@ export const metadata: Metadata = {
     'speedometer online',
     'digital speedometer',
     'km/h to mph',
+    'kph to mph',
+    'mph to kph',
     'speed converter',
     'GPS speed',
   ],
@@ -73,9 +75,6 @@ export const metadata: Metadata = {
   },
   verification: {
     google: 'googlefbfa23743896d7f7',
-    other: {
-      'google-site-verification': 'googlefbfa23743896d7f7.html',
-    },
   },
 };
 
