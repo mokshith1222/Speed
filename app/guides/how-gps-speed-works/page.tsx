@@ -1,252 +1,169 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import GuideLayout from '@/components/GuideLayout';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'How GPS Speed Measurement Works',
-  description:
-    'Learn how GPS speedometers calculate speed using satellite signals and Doppler shift. Understand satellite trilateration, Doppler velocity, and limitations.',
-  alternates: { canonical: '/guides/how-gps-speed-works' },
-  openGraph: {
-    title: 'How GPS Speed Measurement Works',
-    description:
-      'Learn how GPS speedometers calculate speed using satellite signals and Doppler shift. Understand satellite trilateration, Doppler velocity, and limitations.',
-    url: '/guides/how-gps-speed-works',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'article',
+const PAGE_DESCRIPTION =
+  'Learn how GPS speedometers calculate ground speed using satellite Doppler shifts and trilateration, plus what affects accuracy and browser Geolocation readings.';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'How GPS Speed Measurement Works — Complete Guide',
+  description: PAGE_DESCRIPTION,
+  path: '/guides/how-gps-speed-works',
+  type: 'article',
+});
+
+const FAQS = [
+  {
+    question: 'Does GPS speed measure vertical climbing or only horizontal ground speed?',
+    answer:
+      'Browser Geolocation API speed readings report horizontal speed along the Earth’s surface. On steep mountain roads, true 3D path speed is very slightly higher than horizontal speed, though for typical road grades under 10% the difference is less than 0.5%.',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'How GPS Speed Measurement Works',
-    description:
-      'Learn how GPS speedometers calculate speed using satellite signals and Doppler shift. Understand satellite trilateration, Doppler velocity, and limitations.',
+  {
+    question: 'Why does GPS speed react slightly slower than my car dashboard?',
+    answer:
+      'Most consumer GPS receivers update once per second (1 Hz) and apply a smoothing filter to suppress signal jitter, creating roughly a 0.5 to 2 second lag during rapid acceleration or braking.',
   },
-};
+  {
+    question: 'Do web browsers send my GPS location to a server to calculate speed?',
+    answer:
+      'No. In our GPS speedometer, your device’s Geolocation API provides speed and coordinates locally in JavaScript, and all unit conversions and trip calculations stay inside your browser.',
+  },
+];
+
+const REFERENCES = [
+  {
+    title: 'GPS Accuracy',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-accuracy',
+    note: 'Documents typical 4.9 m (16 ft) open-sky smartphone horizontal accuracy, signal blockage, and multipath interference',
+  },
+  {
+    title: 'Other Global Navigation Satellite Systems (GNSS)',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/other-global-navigation-satellite-systems-gnss',
+    note: 'Overview of multi-constellation GNSS interoperability across GPS, Galileo, GLONASS, and BeiDou',
+  },
+  {
+    title: 'Geolocation API Specification',
+    source: 'W3C',
+    url: 'https://www.w3.org/TR/geolocation/',
+    note: 'Defines watchPosition() and GeolocationCoordinates.speed in meters per second (m/s)',
+  },
+  {
+    title: 'GeolocationCoordinates: speed property',
+    source: 'MDN Web Docs',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/GeolocationCoordinates/speed',
+    note: 'Explains horizontal ground speed reporting and null fallback behavior when hardware omits velocity',
+  },
+];
 
 export default function HowGpsSpeedWorksPage() {
-  const baseUrl = getBaseUrl();
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'How GPS Speed Measurement Works',
-    description:
-      'Learn how GPS speedometers calculate speed using satellite signals and Doppler shift. Understand satellite trilateration, Doppler velocity, and limitations.',
-    url: `${baseUrl}/guides/how-gps-speed-works`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${baseUrl}/guides/how-gps-speed-works`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Speedometer',
-      url: baseUrl,
-    },
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'How GPS Speed Works',
-        item: `${baseUrl}/guides/how-gps-speed-works`,
-      },
-    ],
-  };
-
   return (
-    <article className="py-12 md:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <div className="container-main max-w-3xl">
-        {/* Breadcrumb */}
-        <nav className="text-xs mb-6" aria-label="Breadcrumb" style={{ color: 'var(--text-tertiary)' }}>
-          <Link href="/" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>Home</Link>
-          <span className="mx-2">›</span>
-          <Link href="/guides" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>Guides</Link>
-          <span className="mx-2">›</span>
-          <span style={{ color: 'var(--text-secondary)' }}>How GPS Speed Works</span>
-        </nav>
-
-        <header className="mb-10">
-          <p className="text-sm font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--brand-primary)' }}>Guide</p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text-primary)' }}>
-            How GPS Speed Measurement Works
-          </h1>
-          <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            GPS speedometers don&apos;t measure wheel rotation like car speedometers. Instead, they use satellite signals
-            to calculate how fast you&apos;re moving across the Earth&apos;s surface. Here&apos;s how it works.
-          </p>
-        </header>
-
-        <div className="prose-custom space-y-8" style={{ color: 'var(--text-secondary)' }}>
-          {/* Direct Answer */}
-          <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.15)' }}>
-            <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-primary)' }}>Quick Answer</p>
-            <p className="text-sm leading-relaxed">
-              GPS speed works by receiving signals from multiple satellites orbiting Earth. Your device determines its
-              position several times per second, then calculates speed by measuring how far you&apos;ve moved between
-              position readings divided by the time elapsed. This gives you true ground speed.
-            </p>
-          </div>
-
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>The GPS System</h2>
-            <p className="text-sm leading-relaxed mb-3">
-              The Global Positioning System consists of approximately 31 satellites orbiting Earth at about 20,200 km altitude.
-              At any given moment, at least 4 satellites are visible from any point on Earth&apos;s surface. Each satellite
-              continuously broadcasts its position and the precise time from an onboard atomic clock.
-            </p>
-            <p className="text-sm leading-relaxed">
-              Your device receives these signals and uses the time difference between when a signal was sent and when it
-              was received to calculate the distance to each satellite. With distances to at least 4 satellites, the device
-              can triangulate its exact position — a process called <strong>trilateration</strong>.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>How Speed Is Calculated</h2>
-            <p className="text-sm leading-relaxed mb-3">
-              GPS speed can be determined in two ways:
-            </p>
-            <ol className="list-decimal pl-5 space-y-3 text-sm leading-relaxed">
-              <li>
-                <strong>Doppler shift method</strong> — The GPS chipset analyzes the frequency shift of incoming satellite
-                signals. Just like a siren sounds higher-pitched as it approaches and lower as it moves away (the Doppler effect),
-                GPS signals shift in frequency based on relative motion. This is the most accurate method and is typically
-                what the GPS chipset uses to report speed.
-              </li>
-              <li>
-                <strong>Position delta method</strong> — The device calculates two consecutive positions and divides the distance
-                between them by the time elapsed. This is a fallback method and is slightly less accurate because small position
-                errors get amplified in the speed calculation.
-              </li>
-            </ol>
-            <p className="text-sm leading-relaxed mt-3">
-              Most modern GPS chipsets use the Doppler method for speed and are surprisingly accurate — often within ±0.1 m/s
-              (about ±0.4 km/h) in ideal conditions.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>GPS Speed in Web Browsers</h2>
-            <p className="text-sm leading-relaxed mb-3">
-              Web-based GPS speedometers (like ours) use the browser&apos;s <strong>Geolocation API</strong>. When you grant
-              location permission, the browser asks the operating system for GPS data, which in turn communicates with the
-              GPS hardware.
-            </p>
-            <p className="text-sm leading-relaxed mb-3">
-              The Geolocation API provides a <code className="px-1.5 py-0.5 rounded text-xs" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--brand-primary)' }}>speed</code> property
-              (in meters per second) along with position coordinates and an accuracy estimate. Our speedometer reads this
-              value and converts it to your chosen unit (km/h, mph, knots, or m/s).
-            </p>
-            <p className="text-sm leading-relaxed">
-              When the GPS chipset doesn&apos;t provide a speed value directly (which can happen, especially on iOS), we fall
-              back to calculating speed from consecutive position readings using the Haversine formula for distance on a sphere.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Factors Affecting Accuracy</h2>
-            <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Factor</th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Effect</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Clear sky', 'Best accuracy (±0.5 km/h)'],
-                    ['Urban canyon (tall buildings)', 'Signal reflection causes errors'],
-                    ['Dense forest canopy', 'Blocked or weakened signals'],
-                    ['Tunnels / underground', 'No GPS signal at all'],
-                    ['Indoors', 'Very poor or no accuracy'],
-                    ['Cloud cover', 'Minimal effect on accuracy'],
-                    ['Device quality', 'Newer phones have better GPS chips'],
-                    ['Cold start', 'First 10-60 seconds may be inaccurate'],
-                  ].map(([factor, effect], i) => (
-                    <tr key={factor} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
-                      <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{factor}</td>
-                      <td className="px-4 py-2.5">{effect}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>GPS Speed vs Speedometer Speed</h2>
-            <p className="text-sm leading-relaxed mb-3">
-              Vehicle speedometers measure wheel rotation speed, which is then converted to road speed based on tire circumference.
-              GPS measures actual ground movement. These can differ for several reasons:
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed">
-              <li><strong>Legal requirement</strong> — In most countries, car speedometers are legally required to never read lower than actual speed. Manufacturers typically calibrate them to read 2-5% higher.</li>
-              <li><strong>Tire wear</strong> — As tires wear down, their circumference decreases, causing the speedometer to read slightly higher than actual speed.</li>
-              <li><strong>Tire pressure</strong> — Under-inflated tires have a smaller effective radius, also causing higher speedometer readings.</li>
-              <li><strong>Non-standard tires</strong> — Fitting tires different from the factory specification will change the speedometer calibration.</li>
-            </ul>
-            <p className="text-sm leading-relaxed mt-3">
-              For a detailed comparison, read our guide on{' '}
-              <Link href="/guides/gps-speed-vs-car-speedometer" className="underline" style={{ color: 'var(--brand-primary)' }}>
-                GPS speed vs car speedometer accuracy
-              </Link>.
-            </p>
-          </section>
-
-          {/* CTA */}
-          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Try It Yourself</h3>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              See GPS speed measurement in action with our free online speedometer.
-            </p>
-            <Link href="/speedometer" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm no-underline" style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}>
-              Open GPS Speedometer →
-            </Link>
-          </div>
-
-          {/* Related links */}
-          <div className="pt-6" style={{ borderTop: '1px solid var(--border-primary)' }}>
-            <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Related Guides</h3>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/guides/how-accurate-is-gps-speed" className="px-4 py-2 rounded-lg text-sm font-medium no-underline" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
-                GPS Speed Accuracy
-              </Link>
-              <Link href="/guides/gps-speed-vs-car-speedometer" className="px-4 py-2 rounded-lg text-sm font-medium no-underline" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
-                GPS vs Car Speedometer
-              </Link>
-              <Link href="/guides/phone-as-speedometer" className="px-4 py-2 rounded-lg text-sm font-medium no-underline" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
-                Phone as Speedometer
-              </Link>
-            </div>
-          </div>
-        </div>
+    <GuideLayout
+      breadcrumbLabel="How GPS Speed Works"
+      path="/guides/how-gps-speed-works"
+      title="How GPS Speed Measurement Works"
+      headline="How GPS Speed Measurement Works"
+      lead="GPS speedometers don’t measure wheel rotation like car dashboards. Instead, they use orbiting satellite signals to calculate true ground speed across the Earth’s surface."
+      description={PAGE_DESCRIPTION}
+      faqs={FAQS}
+      references={REFERENCES}
+      ctaTitle="Try Live GPS Speed Measurement"
+      ctaDescription="See satellite speed calculation and instant unit switching in action with our free browser speedometer."
+      secondaryCtaHref="/speed-converter"
+      secondaryCtaLabel="Open Speed Converter"
+      relatedLinks={[
+        { href: '/guides/how-accurate-is-gps-speed', label: 'How Accurate Is GPS Speed?' },
+        { href: '/guides/gps-speed-vs-car-speedometer', label: 'GPS vs Car Speedometer' },
+        { href: '/guides/phone-as-speedometer', label: 'Phone as Speedometer' },
+        { href: '/speed-converter/mps-to-kmh', label: 'm/s to km/h Converter' },
+      ]}
+    >
+      <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.18)' }}>
+        <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-text)' }}>Quick Answer</p>
+        <p>
+          GPS receivers calculate speed either by measuring tiny Doppler frequency shifts in satellite radio signals or by dividing the distance between consecutive position fixes by elapsed time. That produces true ground speed independent of tire size or wheel slip.
+        </p>
       </div>
-    </article>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>The Satellite Constellation</h2>
+        <p className="mb-3">
+          Modern smartphones receive signals from multiple Global Navigation Satellite Systems (GNSS), including US GPS, European Galileo, GLONASS, and BeiDou. Each satellite broadcasts orbital coordinates and ultra-precise timestamps generated by onboard atomic clocks.
+        </p>
+        <p>
+          By measuring signal travel time to at least four satellites simultaneously, your receiver resolves both 3D position and local clock offset using trilateration.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Two Ways GPS Determines Speed</h2>
+        <ol className="list-decimal pl-5 space-y-3">
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Doppler shift measurement:</strong> Because satellites travel at roughly 3.9 km/s and your vehicle moves across the ground, the received radio frequency shifts slightly (the Doppler effect). Dedicated GNSS chipsets extract velocity directly from this frequency shift, typically achieving ±0.1 to ±0.3 m/s precision under open sky.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Position-delta calculation (Haversine):</strong> If a browser or operating system omits native chipset velocity, software calculates the great-circle distance between two sequential coordinates and divides by time elapsed. For example, moving 27.78 meters in 1.0 second equals 27.78 m/s (100 km/h or 62.14 mph).
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>How Web Browsers Read GPS Speed</h2>
+        <p className="mb-3">
+          Browser-based tools use the W3C{' '}
+          <code className="px-1.5 py-0.5 rounded text-xs" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--brand-text)' }}>
+            navigator.geolocation.watchPosition
+          </code>{' '}
+          API. When available,{' '}
+          <code className="px-1.5 py-0.5 rounded text-xs" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--brand-text)' }}>
+            coords.speed
+          </code>{' '}
+          returns ground speed in meters per second (m/s). Our tool converts that exact m/s value into{' '}
+          <Link href="/speed-converter/mps-to-kmh" className="underline" style={{ color: 'var(--brand-text)' }}>
+            km/h
+          </Link>
+          ,{' '}
+          <Link href="/speed-converter/mps-to-mph" className="underline" style={{ color: 'var(--brand-text)' }}>
+            mph
+          </Link>
+          , or{' '}
+          <Link href="/speed-converter/mps-to-knots" className="underline" style={{ color: 'var(--brand-text)' }}>
+            knots
+          </Link>
+          , falling back to Haversine position deltas whenever the device returns null.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Factors Affecting GPS Signal Quality</h2>
+        <div className="rounded-xl overflow-x-auto border" style={{ borderColor: 'var(--border-primary)' }}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Condition</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Typical Effect on Speed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Open highway / clear sky', 'Best accuracy (±0.5–1 km/h)'],
+                ['Urban canyons (tall buildings)', 'Multipath reflections can cause brief jumps'],
+                ['Dense tree canopy', 'Weakened signal and higher position noise'],
+                ['Tunnels & underground garages', 'Complete loss of satellite lock'],
+                ['Rain or cloud cover', 'Minimal impact at L-band satellite frequencies'],
+                ['Cold start (first 15–45 s)', 'Initial readings stabilize as ephemeris locks'],
+              ].map(([factor, effect], i) => (
+                <tr key={factor} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
+                  <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{factor}</td>
+                  <td className="px-4 py-2.5">{effect}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </GuideLayout>
   );
 }

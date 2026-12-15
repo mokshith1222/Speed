@@ -1,355 +1,159 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import GuideLayout from '@/components/GuideLayout';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'How to Use Your Phone as a Speedometer',
-  description:
-    'Step-by-step guide to using your smartphone as a GPS speedometer. Setup tips, screen wake lock usage, mounting recommendations, and battery optimization.',
-  alternates: { canonical: '/guides/phone-as-speedometer' },
-  openGraph: {
-    title: 'How to Use Your Phone as a Speedometer',
-    description:
-      'Step-by-step guide to using your smartphone as a GPS speedometer. Setup tips, screen wake lock usage, mounting recommendations, and battery optimization.',
-    url: '/guides/phone-as-speedometer',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'article',
+const PAGE_DESCRIPTION =
+  'Step-by-step guide to using your Android or iPhone as a free browser GPS speedometer. Covers precise location permissions, mounting safety, battery tips, and unit setup.';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'How to Use Your Phone as a GPS Speedometer',
+  description: PAGE_DESCRIPTION,
+  path: '/guides/phone-as-speedometer',
+  type: 'article',
+});
+
+const FAQS = [
+  {
+    question: 'Does a browser speedometer keep tracking if I lock my phone screen?',
+    answer:
+      'No. Web browsers pause JavaScript timers and geolocation listeners when a tab goes to the background or the screen locks. Keep the page open on screen (our speedometer automatically requests a Screen Wake Lock where supported).',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'How to Use Your Phone as a Speedometer',
-    description:
-      'Step-by-step guide to using your smartphone as a GPS speedometer. Setup tips, screen wake lock usage, mounting recommendations, and battery optimization.',
+  {
+    question: 'Does a phone speedometer use cellular data while driving?',
+    answer:
+      'Only a tiny amount to load the page initially. Once loaded, GPS satellite signals work offline without cellular data, though keeping the browser tab open avoids reloading.',
   },
-};
+  {
+    question: 'Which unit should I pick for cycling, boating, or driving?',
+    answer:
+      'Select km/h or mph for cars and bikes depending on your local road signs, knots for boating or sailing, and m/s for scientific or athletic speed tests.',
+  },
+];
+
+const REFERENCES = [
+  {
+    title: 'Geolocation API Specification',
+    source: 'W3C',
+    url: 'https://www.w3.org/TR/geolocation/',
+    note: 'Covers browser location permission prompts and enableHighAccuracy mode',
+  },
+  {
+    title: 'Screen Wake Lock API',
+    source: 'W3C',
+    url: 'https://www.w3.org/TR/screen-wake-lock/',
+    note: 'Standard browser API used to prevent the phone display from dimming or locking during active tracking',
+  },
+  {
+    title: 'About privacy and Location Services in iOS, iPadOS, and watchOS',
+    source: 'Apple Support',
+    url: 'https://support.apple.com/en-us/102515',
+    note: 'Explains Precise Location settings required for accurate browser GPS velocity on iPhone',
+  },
+  {
+    title: 'GPS Accuracy',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-accuracy',
+    note: 'Documents open-sky smartphone GNSS accuracy and signal obstructions inside vehicles',
+  },
+];
 
 export default function PhoneAsSpeedometerPage() {
-  const baseUrl = getBaseUrl();
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'How to Use Your Smartphone as a GPS Speedometer',
-    description:
-      'Step-by-step guide to using your smartphone as a GPS speedometer. Setup tips, screen wake lock usage, mounting recommendations, and battery optimization.',
-    url: `${baseUrl}/guides/phone-as-speedometer`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${baseUrl}/guides/phone-as-speedometer`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Speedometer',
-      url: baseUrl,
-    },
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'Phone as Speedometer',
-        item: `${baseUrl}/guides/phone-as-speedometer`,
-      },
-    ],
-  };
-
   return (
-    <article className="py-12 md:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <div className="container-main max-w-3xl">
-        <nav className="text-xs mb-6" aria-label="Breadcrumb" style={{ color: 'var(--text-tertiary)' }}>
-          <Link href="/" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Home
-          </Link>
-          <span className="mx-2">›</span>
-          <Link href="/guides" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Guides
-          </Link>
-          <span className="mx-2">›</span>
-          <span style={{ color: 'var(--text-secondary)' }}>Phone as Speedometer</span>
-        </nav>
-
-        <header className="mb-10">
-          <p className="text-sm font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--brand-primary)' }}>
-            Guide
-          </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text-primary)' }}>
-            How to Use Your Smartphone as a GPS Speedometer
-          </h1>
-          <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Every modern smartphone contains a multi-constellation satellite receiver. With a browser-based speedometer,
-            you can instantly measure speed across driving, cycling, boating, or running without downloading any app.
-          </p>
-        </header>
-
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          {/* Quick Summary Card */}
-          <div
-            className="rounded-xl p-5"
-            style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.15)' }}
-          >
-            <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-primary)' }}>
-              Quick Setup
-            </p>
-            <p>
-              Open our web-based GPS speedometer in Chrome (Android) or Safari (iOS), tap <strong>Start</strong>, and approve
-              the browser&apos;s location prompt. Place your phone on a secure dashboard mount with an open view through the windshield.
-              Speed, maximum velocity, and trip distance update in real time without transmitting your coordinates.
-            </p>
-          </div>
-
-          {/* Section 1: Step-by-Step Instructions */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Step-by-Step Setup Guide
-            </h2>
-            <ol className="list-decimal pl-5 space-y-3">
-              <li>
-                <strong>Open the Speedometer in Your Mobile Browser:</strong> Navigate to{' '}
-                <Link href="/speedometer" className="font-medium underline" style={{ color: 'var(--brand-primary)' }}>
-                  Speedometer
-                </Link>{' '}
-                using Chrome, Safari, Firefox, or Edge. No account creation or app store installation is required.
-              </li>
-              <li>
-                <strong>Grant Precise Location Permission:</strong> When prompted, select &quot;While using the app&quot; and ensure
-                &quot;Precise Location&quot; is toggled on. If previously denied, enable location in your browser site settings.
-              </li>
-              <li>
-                <strong>Secure the Device in an Approved Mount:</strong> Mount your phone securely on your dashboard or air vent cradle
-                before starting your journey. Never hold or manipulate a device while driving.
-              </li>
-              <li>
-                <strong>Tap Start and Allow Ephemeris Lock:</strong> Press the prominent Start button. Allow 10 to 30 seconds outdoors
-                for the GNSS receiver to lock onto strong satellite signals before accelerating.
-              </li>
-              <li>
-                <strong>Select Your Preferred Unit:</strong> Toggle between km/h, mph, knots, or m/s according to your activity
-                (road driving, maritime cruising, cycling, or athletics).
-              </li>
-            </ol>
-          </section>
-
-          {/* Section 2: Screen Wake Lock & Battery */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Screen Wake Lock &amp; Power Optimization
-            </h2>
-            <p className="mb-3">
-              One challenge with using mobile browsers as vehicle instruments is the operating system&apos;s default screen timeout.
-              Our web speedometer leverages the modern <strong>Screen Wake Lock API</strong>. When active, it automatically requests
-              the operating system to keep your display illuminated while tracking, preventing annoying screen dimming.
-            </p>
-            <p className="mb-3">
-              <strong>Battery &amp; Thermal Precautions:</strong> Continuous GNSS polling combined with an active display increases
-              power draw and generates internal heat. For journeys longer than 20 minutes, connect your phone to an in-vehicle 12V charger.
-            </p>
-            <p>
-              In hot weather, avoid mounting the device directly in direct midday sunlight against a baking windshield, as smartphone
-              lithium-ion batteries will throttle performance or shut down safely when internal temperatures exceed 45&deg;C (113&deg;F).
-            </p>
-          </section>
-
-          {/* Section 3: Browser vs Native App Comparison */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Web Browser Speedometer vs. Native App Store Download
-            </h2>
-            <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Feature
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Web Browser Tool
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Native App Store App
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Installation & Storage', 'Instant; zero megabytes installed', 'Download required (20–100 MB)'],
-                    ['Privacy & Tracking', 'Local processing; no telemetry sent', 'May bundle advertising/tracking SDKs'],
-                    ['Velocity Accuracy', 'Direct hardware GPS (±0.5–1.5 km/h)', 'Direct hardware GPS (identical chipset)'],
-                    ['Cross-Platform', 'Works on iOS, Android, and tablets', 'Platform-specific binary required'],
-                    ['Screen Wake Support', 'Supported via W3C Wake Lock API', 'Native OS wake lock'],
-                    ['Background Logging', 'Pauses when switching tabs (OS policy)', 'Can log in background if permitted'],
-                  ].map(([feat, web, app], i) => (
-                    <tr
-                      key={feat}
-                      style={{
-                        borderTop: '1px solid var(--border-primary)',
-                        backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)',
-                      }}
-                    >
-                      <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>
-                        {feat}
-                      </td>
-                      <td className="px-4 py-2.5">{web}</td>
-                      <td className="px-4 py-2.5" style={{ color: 'var(--text-tertiary)' }}>
-                        {app}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Section 4: Practical Applications */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Popular Practical Applications
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div
-                className="rounded-xl p-4 border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Secondary Vehicle Speedometer
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  Useful if your factory instrument cluster has failed, or if you drive an imported vehicle where the analog dial
-                  displays in mph and you need a clear, digital km/h readout (or vice versa).
-                </p>
-              </div>
-              <div
-                className="rounded-xl p-4 border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Bicycle &amp; E-Bike Tracking
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  Mount your smartphone to handlebar brackets to monitor cruise speeds, average velocity, and total trip distance
-                  without purchasing dedicated cycling computer hardware.
-                </p>
-              </div>
-              <div
-                className="rounded-xl p-4 border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Boating, Sailing &amp; Jet Skis
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  Switch the readout to knots for maritime navigation. Satellite GPS provides true speed over ground (SOG),
-                  independent of water currents or paddlewheel fouling.
-                </p>
-              </div>
-              <div
-                className="rounded-xl p-4 border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Running, Walking &amp; Sprinting
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  Use meters per second (m/s) or km/h to measure running pacing, interval training, and top sprint speed during
-                  outdoor track sessions.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 5: Safety and Legal Guidelines */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Safety and Hands-Free Legal Compliance
-            </h2>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>Comply With Hands-Free Laws:</strong> In many jurisdictions, touching or holding a mobile phone while operating
-                a motor vehicle is strictly prohibited by law. Set up your tracking session while parked.
-              </li>
-              <li>
-                <strong>Unobstructed Driving View:</strong> Position your mount so it does not obstruct your view of traffic, mirrors,
-                or roadway signage.
-              </li>
-              <li>
-                <strong>GPS Is an Advisory Tool:</strong> Satellite speed is an informative reference tool and does not replace legally
-                mandated, type-approved vehicle instrumentation.
-              </li>
-            </ul>
-          </section>
-
-          {/* CTA Box */}
-          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-              Ready to Turn Your Phone into a Speedometer?
-            </h3>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Launch our free tool, tap Start, and see your speed in real time.
-            </p>
-            <Link
-              href="/speedometer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm no-underline"
-              style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}
-            >
-              Open GPS Speedometer →
-            </Link>
-          </div>
-
-          {/* Related Guides */}
-          <div className="pt-6" style={{ borderTop: '1px solid var(--border-primary)' }}>
-            <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Related Guides
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/guides/how-accurate-is-gps-speed"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                GPS Speed Accuracy
-              </Link>
-              <Link
-                href="/guides/gps-speed-vs-car-speedometer"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                GPS vs Car Speedometer
-              </Link>
-              <Link
-                href="/guides/how-gps-speed-works"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                How GPS Speed Works
-              </Link>
-            </div>
-          </div>
-        </div>
+    <GuideLayout
+      breadcrumbLabel="Phone as Speedometer"
+      path="/guides/phone-as-speedometer"
+      title="How to Use Your Phone as a GPS Speedometer"
+      headline="How to Use Your Phone as a Speedometer"
+      lead="Every modern smartphone includes a multi-constellation GNSS chip. Here is how to turn your phone into a reliable, instant browser speedometer without downloading an app."
+      description={PAGE_DESCRIPTION}
+      faqs={FAQS}
+      references={REFERENCES}
+      ctaTitle="Launch the Mobile GPS Speedometer"
+      ctaDescription="Works directly in Safari and Chrome with analog gauge, digital HUD, and km/h, mph, knots, or m/s."
+      secondaryCtaHref="/speed-converter/kmh-to-mph"
+      secondaryCtaLabel="km/h to mph Converter"
+      relatedLinks={[
+        { href: '/guides/how-accurate-is-gps-speed', label: 'How Accurate Is GPS Speed?' },
+        { href: '/guides/how-gps-speed-works', label: 'How GPS Speed Works' },
+        { href: '/guides/kmh-vs-mph', label: 'km/h vs mph Guide' },
+        { href: '/speed-converter/mph-to-kmh', label: 'mph to km/h Converter' },
+      ]}
+    >
+      <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.18)' }}>
+        <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-text)' }}>Quick Answer</p>
+        <p>
+          Open our{' '}
+          <Link href="/speedometer" className="underline" style={{ color: 'var(--brand-text)' }}>
+            online GPS Speedometer
+          </Link>{' '}
+          in Chrome or Safari, tap <strong>Start</strong>, allow precise location access, and securely mount your phone before moving. You can switch between km/h, mph, knots, and m/s in one tap.
+        </p>
       </div>
-    </article>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Step-by-Step Setup</h2>
+        <ol className="list-decimal pl-5 space-y-3">
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Open the tool before departing:</strong> Navigate to{' '}
+            <Link href="/speedometer" className="underline" style={{ color: 'var(--brand-text)' }}>
+              /speedometer
+            </Link>{' '}
+            while parked safely or on a bicycle stand.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Enable Precise Location:</strong> On iPhone, make sure <em>Precise Location</em> is switched ON for Safari/Chrome under Settings → Privacy &amp; Security → Location Services. On Android, verify Google Location Accuracy is enabled.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Mount securely with sky visibility:</strong> Use a rigid handlebar or dashboard cradle near the windshield. Never hold a phone while driving or riding.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Pick your gauge and unit:</strong> Choose between the classic analog dial or high-contrast digital display, and tap km/h, mph, knots, or m/s.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Tap Start and wait for lock:</strong> Allow 10–30 seconds outdoors for the status indicator to turn green (GPS Active).
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Browser Speedometer vs Native Apps</h2>
+        <div className="rounded-xl overflow-x-auto border" style={{ borderColor: 'var(--border-primary)' }}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Feature</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Browser Tool</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Native App</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Install & storage', 'Zero download, instant start', 'Requires app store install'],
+                ['Privacy', 'No account or server tracking', 'Varies by app developer'],
+                ['Steady-speed accuracy', '±1–2 km/h (uses device GNSS)', '±1–2 km/h (uses device GNSS)'],
+                ['Screen awake mode', 'Supported via Wake Lock API', 'Supported'],
+                ['Background logging', 'Requires active open tab', 'Can run with screen off'],
+              ].map(([f, b, n], i) => (
+                <tr key={f} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
+                  <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{f}</td>
+                  <td className="px-4 py-2.5">{b}</td>
+                  <td className="px-4 py-2.5">{n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Battery, Heat &amp; Safety Checklist</h2>
+        <ul className="list-disc pl-5 space-y-2">
+          <li><strong style={{ color: 'var(--text-primary)' }}>Plug into USB power on long drives:</strong> Continuous GPS polling plus high screen brightness increases battery draw.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Avoid direct midday sun on dashboards:</strong> Smartphones can dim or pause charging if overheated behind glass; air-vent mounts help cool the device.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Hands-free operation only:</strong> Start and configure the speedometer while stopped. Let a passenger manage controls if adjustments are needed.</li>
+        </ul>
+      </section>
+    </GuideLayout>
   );
 }

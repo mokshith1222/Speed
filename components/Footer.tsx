@@ -5,31 +5,24 @@ const FOOTER_SECTIONS = [
     title: 'Tools',
     links: [
       { href: '/speedometer', label: 'GPS Speedometer' },
-      { href: '/speed-converter', label: 'Speed Converter Hub' },
+      { href: '/speed-converter', label: 'Speed Converter' },
       { href: '/speed-converter/kmh-to-mph', label: 'km/h to mph' },
       { href: '/speed-converter/mph-to-kmh', label: 'mph to km/h' },
-      { href: '/speed-converter/knots-to-kmh', label: 'Knots to km/h' },
-      { href: '/speed-converter/mps-to-kmh', label: 'm/s to km/h' },
     ],
   },
   {
     title: 'Guides',
     links: [
-      { href: '/guides', label: 'All Speed Guides' },
       { href: '/guides/how-gps-speed-works', label: 'How GPS Speed Works' },
       { href: '/guides/gps-speed-vs-car-speedometer', label: 'GPS vs Car Speedometer' },
       { href: '/guides/how-accurate-is-gps-speed', label: 'GPS Speed Accuracy' },
       { href: '/guides/phone-as-speedometer', label: 'Phone as Speedometer' },
-      { href: '/guides/kmh-vs-mph', label: 'km/h vs mph' },
-      { href: '/guides/what-are-knots', label: 'What Are Knots?' },
-      { href: '/guides/speed-units-explained', label: 'Speed Units Explained' },
-      { href: '/guides/speedometer-accuracy', label: 'Speedometer Accuracy' },
     ],
   },
   {
     title: 'Company',
     links: [
-      { href: '/about', label: 'About Speedometer' },
+      { href: '/about', label: 'About' },
       { href: '/contact', label: 'Contact' },
       { href: '/faq', label: 'FAQ' },
     ],
@@ -59,12 +52,12 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title}>
-              <h3
+              <h2
                 className="text-sm font-semibold uppercase tracking-wider mb-4"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {section.title}
-              </h3>
+              </h2>
               <ul className="space-y-2.5" role="list">
                 {section.links.map((link) => (
                   <li key={link.href}>

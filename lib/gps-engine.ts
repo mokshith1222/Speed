@@ -74,8 +74,8 @@ const EARTH_RADIUS = 6371000;
 const CONVERSION_FACTORS: Record<SpeedUnit, number> = {
   ms: 1,
   kmh: 3.6,
-  mph: 3.6 / 1.609344,
-  knots: 3.6 / 1.852,
+  mph: 3600 / 1609.344,
+  knots: 3600 / 1852,
 };
 
 export function convertSpeed(speedMs: number, unit: SpeedUnit): number {

@@ -1,139 +1,98 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import { buildPageMetadata, createBreadcrumbSchema, serializeJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Speed & GPS Guides — Velocity Articles',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Speed, GPS & Unit Conversion Guides',
   description:
-    'Explore educational guides on GPS speed measurement, speedometer accuracy laws, velocity unit conversion, and navigation history.',
-  alternates: { canonical: '/guides' },
-  openGraph: {
-    title: 'Speed & GPS Guides — Velocity Articles',
-    description:
-      'Explore educational guides on GPS speed measurement, speedometer accuracy laws, velocity unit conversion, and navigation history.',
-    url: '/guides',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Speed & GPS Guides — Velocity Articles',
-    description:
-      'Educational guides on GPS speed measurement, speedometer accuracy, and speed unit conversions.',
-  },
-};
+    'Read original technical guides explaining GPS speed measurement, car speedometer calibration, km/h vs mph conversion math, nautical knots, and speed units.',
+  path: '/guides',
+});
 
 const GUIDES = [
   {
     slug: 'how-gps-speed-works',
     title: 'How GPS Speed Measurement Works',
-    excerpt: 'Understand the technology behind GPS speed — from satellite signals to the speed value on your screen.',
+    excerpt: 'Understand satellite Doppler shifts, trilateration, and how browsers calculate live ground speed.',
     category: 'GPS Speed',
   },
   {
     slug: 'gps-speed-vs-car-speedometer',
     title: 'GPS Speed vs Car Speedometer — Which Is More Accurate?',
-    excerpt: 'Why your car speedometer reads higher than GPS, and which measurement you should trust.',
+    excerpt: 'Why vehicle speedometers read 2–5% higher under UN ECE regulations, and when GPS beats wheel sensors.',
     category: 'GPS Speed',
   },
   {
     slug: 'how-accurate-is-gps-speed',
     title: 'How Accurate Is GPS Speed?',
-    excerpt: 'Factors affecting GPS speed accuracy, typical error ranges, and how to get the best readings.',
+    excerpt: 'Typical GPS error ranges across highways, suburbs, forests, and cities, plus practical accuracy tips.',
     category: 'GPS Speed',
   },
   {
     slug: 'phone-as-speedometer',
-    title: 'How to Use Your Phone as a Speedometer',
-    excerpt: 'A practical guide to using your smartphone as a GPS speedometer — step by step.',
+    title: 'How to Use Your Phone as a GPS Speedometer',
+    excerpt: 'Step-by-step Android & iOS setup, mounting safety, wake-lock behavior, and browser vs app trade-offs.',
     category: 'GPS Speed',
   },
   {
     slug: 'kmh-vs-mph',
-    title: 'km/h vs mph — Understanding Speed Units',
-    excerpt: 'Which countries use km/h, which use mph, and why the world can\'t agree on one standard.',
+    title: 'km/h vs mph — Formulas, Examples & Global Limits',
+    excerpt: 'Regional road unit adoption, km/h (kph) to mph conversion formulas, worked examples, and benchmark chart.',
     category: 'Speed Units',
   },
   {
     slug: 'what-are-knots',
-    title: 'What Are Knots? Speed Unit Explained',
-    excerpt: 'Why sailors and pilots use knots instead of km/h — the history and math behind nautical speed.',
+    title: 'What Are Knots? Nautical Speed Unit Explained',
+    excerpt: 'History of the chip log, Earth latitude arcminute math, and exact conversions to km/h and mph.',
     category: 'Speed Units',
   },
   {
     slug: 'speed-units-explained',
-    title: 'Speed Units Explained — km/h, mph, m/s, knots',
-    excerpt: 'A comprehensive guide to all major speed units, their origins, and when each is used.',
+    title: 'Speed Units Explained — km/h, mph, m/s, Knots & Mach',
+    excerpt: 'Complete reference matrix covering road, marine, aviation, scientific SI, and aerospace speed units.',
     category: 'Speed Units',
   },
   {
     slug: 'speedometer-accuracy',
-    title: 'Speedometer Accuracy — Digital, Mechanical & GPS Compared',
-    excerpt: 'How different types of speedometers measure speed and which delivers the most accurate reading.',
+    title: 'Speedometer Accuracy — Mechanical, Digital & GPS Compared',
+    excerpt: 'How factory gauges, OBD-II wheel sensors, tire diameter changes, and Doppler GPS compare.',
     category: 'Speedometers',
   },
 ];
 
 export default function GuidesPage() {
   const categories = [...new Set(GUIDES.map((g) => g.category))];
-  const baseUrl = getBaseUrl();
-
-  const collectionSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Speed & GPS Educational Guides',
-    url: `${baseUrl}/guides`,
-    description:
-      'Educational guides on GPS speed tracking, vehicle speedometer accuracy, and speed unit conversion.',
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-    ],
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides' },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+
       <section className="py-12 md:py-16">
         <div className="container-main">
           <div className="max-w-3xl mb-12">
-            <p className="text-sm font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--brand-primary)' }}>
+            <p className="text-sm font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--brand-text)' }}>
               Learn
             </p>
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3" style={{ color: 'var(--text-primary)' }}>
-              Speed & GPS Guides
+              Speed &amp; GPS Guides
             </h1>
-            <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
-              Original articles explaining how GPS speed works, speedometer accuracy, speed unit conversions, and more.
+            <p className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Original educational guides covering GPS speed physics, dashboard calibration, km/h (kph) and mph conversions, nautical knots, and measurement accuracy.
             </p>
           </div>
 
           {categories.map((category) => (
             <div key={category} className="mb-10">
-              <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>{category}</h2>
+              <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
+                {category}
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {GUIDES.filter((g) => g.category === category).map((guide) => (
                   <Link
@@ -153,6 +112,45 @@ export default function GuidesPage() {
               </div>
             </div>
           ))}
+
+          <div className="mt-12 rounded-xl p-6 border" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-primary)' }}>
+            <h2 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+              Jump Straight to Our Tools
+            </h2>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Apply what you read with our real-time browser speedometer or exact unit converters.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/speedometer"
+                className="px-4 py-2 rounded-lg text-sm font-semibold no-underline"
+                style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}
+              >
+                GPS Speedometer
+              </Link>
+              <Link
+                href="/speed-converter/kmh-to-mph"
+                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
+                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
+              >
+                km/h to mph
+              </Link>
+              <Link
+                href="/speed-converter/mph-to-kmh"
+                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
+                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
+              >
+                mph to km/h
+              </Link>
+              <Link
+                href="/speed-converter/knots-to-kmh"
+                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
+                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
+              >
+                Knots to km/h
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </>

@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -9,42 +16,79 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
+const THEME_STORAGE_KEY = 'speedometer-theme';
+const THEME_EVENT = 'speedometer-theme-change';
+
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'dark',
   toggleTheme: () => {},
 });
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+function readThemeFromClient(): Theme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      return saved;
+    }
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'dark';
+}
 
-  useEffect(() => {
+function subscribeTheme(callback: () => void): () => void {
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === THEME_STORAGE_KEY) callback();
+  };
+  const handleCustom = () => callback();
+  const media = window.matchMedia('(prefers-color-scheme: light)');
+  const handleMedia = () => {
     try {
-      const saved = localStorage.getItem('speedometer-theme') as Theme | null;
-      if (saved === 'light' || saved === 'dark') {
-        setTheme(saved);
-        document.documentElement.classList.toggle('dark', saved === 'dark');
-      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        setTheme('light');
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
+      if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+        const next = media.matches ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        callback();
       }
     } catch {
-      // Ignore local storage error
+      // Ignore
     }
-  }, []);
+  };
+
+  window.addEventListener('storage', handleStorage);
+  window.addEventListener(THEME_EVENT, handleCustom);
+  media.addEventListener('change', handleMedia);
+
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    window.removeEventListener(THEME_EVENT, handleCustom);
+    media.removeEventListener('change', handleMedia);
+  };
+}
+
+function getServerThemeSnapshot(): Theme {
+  return 'dark';
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    readThemeFromClient,
+    getServerThemeSnapshot
+  );
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const nextTheme = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('speedometer-theme', nextTheme);
-        document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-      } catch {
-        // Ignore local storage error
-      }
-      return nextTheme;
-    });
+    const current = readThemeFromClient();
+    const nextTheme: Theme = current === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   const contextValue = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);

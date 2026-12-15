@@ -335,6 +335,7 @@ export default function Speedometer() {
   const smoothedSpeedRef = useRef(0);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const tripIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const visibilityHandlerRef = useRef<(() => void) | null>(null);
 
   // Trip elapsed time update
   useEffect(() => {
@@ -358,6 +359,10 @@ export default function Speedometer() {
     return () => {
       if (watchIdRef.current !== null) {
         clearWatch(watchIdRef.current);
+      }
+      if (visibilityHandlerRef.current) {
+        document.removeEventListener('visibilitychange', visibilityHandlerRef.current);
+        visibilityHandlerRef.current = null;
       }
       if (wakeLockRef.current) {
         wakeLockRef.current.release();
@@ -460,11 +465,15 @@ export default function Speedometer() {
     wakeLockRef.current = await requestWakeLock();
 
     // Re-acquire wake lock on visibility change
+    if (visibilityHandlerRef.current) {
+      document.removeEventListener('visibilitychange', visibilityHandlerRef.current);
+    }
     const handleVisibilityChange = async () => {
       if (document.visibilityState === 'visible' && wakeLockRef.current === null) {
         wakeLockRef.current = await requestWakeLock();
       }
     };
+    visibilityHandlerRef.current = handleVisibilityChange;
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     // Start watching position
@@ -484,6 +493,11 @@ export default function Speedometer() {
     if (watchIdRef.current !== null) {
       clearWatch(watchIdRef.current);
       watchIdRef.current = null;
+    }
+
+    if (visibilityHandlerRef.current) {
+      document.removeEventListener('visibilitychange', visibilityHandlerRef.current);
+      visibilityHandlerRef.current = null;
     }
 
     if (wakeLockRef.current) {
@@ -571,6 +585,7 @@ export default function Speedometer() {
           {units.map((u) => (
             <button
               key={u}
+              type="button"
               role="tab"
               aria-selected={unit === u}
               onClick={() => setUnit(u)}
@@ -588,6 +603,7 @@ export default function Speedometer() {
         {/* Display mode + fullscreen */}
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={() => setDisplayMode('analog')}
             className="p-2 rounded-lg transition-colors cursor-pointer"
             style={{
@@ -603,6 +619,7 @@ export default function Speedometer() {
             </svg>
           </button>
           <button
+            type="button"
             onClick={() => setDisplayMode('digital')}
             className="p-2 rounded-lg transition-colors cursor-pointer"
             style={{
@@ -618,6 +635,7 @@ export default function Speedometer() {
             </svg>
           </button>
           <button
+            type="button"
             onClick={toggleFullscreen}
             className="p-2 rounded-lg transition-colors cursor-pointer"
             style={{ color: 'var(--text-tertiary)' }}
@@ -662,6 +680,7 @@ export default function Speedometer() {
       <div className="flex items-center gap-3">
         {!trip.isRunning ? (
           <button
+            type="button"
             onClick={startTracking}
             className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer"
             style={{
@@ -679,6 +698,7 @@ export default function Speedometer() {
         ) : (
           <>
             <button
+              type="button"
               onClick={togglePause}
               className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
               style={{
@@ -700,6 +720,7 @@ export default function Speedometer() {
               )}
             </button>
             <button
+              type="button"
               onClick={stopTracking}
               className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
               style={{
@@ -712,6 +733,7 @@ export default function Speedometer() {
               Stop
             </button>
             <button
+              type="button"
               onClick={resetTrip}
               className="p-3 rounded-xl transition-colors cursor-pointer"
               style={{

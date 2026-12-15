@@ -9,6 +9,7 @@
   --brand-primary: #00d4aa;
   --brand-primary-hover: #00e8bc;
   --brand-primary-dim: #00b894;
+  --brand-text: #00755e;
   --brand-accent: #6c5ce7;
   --brand-accent-hover: #7f70f0;
 
@@ -18,10 +19,11 @@
   --bg-tertiary: #f0f1f3;
   --bg-card: #ffffff;
   --bg-card-hover: #f8f9fa;
+  --header-bg: rgba(255, 255, 255, 0.88);
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-tertiary: #94a3b8;
+  --text-tertiary: #526071;
   --text-inverse: #ffffff;
 
   --border-primary: #e2e8f0;
@@ -37,10 +39,10 @@
   --speed-gauge-tick-major: rgba(255, 255, 255, 0.6);
 
   /* Status Colors */
-  --status-success: #10b981;
-  --status-warning: #f59e0b;
-  --status-error: #ef4444;
-  --status-info: #3b82f6;
+  --status-success: #047857;
+  --status-warning: #b45309;
+  --status-error: #dc2626;
+  --status-info: #2563eb;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -65,19 +67,27 @@
    Dark Theme
    ============================================ */
 .dark {
+  --brand-text: #00d4aa;
+
   --bg-primary: #0b0f1a;
   --bg-secondary: #111827;
   --bg-tertiary: #1e293b;
   --bg-card: #151c2c;
   --bg-card-hover: #1e293b;
+  --header-bg: rgba(11, 15, 26, 0.85);
 
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
   --text-inverse: #0f172a;
 
   --border-primary: #1e293b;
   --border-secondary: #334155;
+
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-error: #f87171;
+  --status-info: #60a5fa;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);

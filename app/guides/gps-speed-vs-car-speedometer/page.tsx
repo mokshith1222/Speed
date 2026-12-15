@@ -1,326 +1,165 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import GuideLayout from '@/components/GuideLayout';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'GPS Speed vs Car Speedometer',
-  description:
-    'Understand why GPS speed and car speedometers differ. Learn how UN ECE Regulation 39 governs dashboard calibration and why tire wear alters speedometer readings.',
-  alternates: { canonical: '/guides/gps-speed-vs-car-speedometer' },
-  openGraph: {
-    title: 'GPS Speed vs Car Speedometer',
-    description:
-      'Understand why GPS speed and car speedometers differ. Learn how UN ECE Regulation 39 governs dashboard calibration and why tire wear alters speedometer readings.',
-    url: '/guides/gps-speed-vs-car-speedometer',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'article',
+const PAGE_DESCRIPTION =
+  'Compare GPS speed and your car speedometer. Learn the UN ECE calibration rules, wheel RPM math, worked tire-wear examples, and when each reading is more reliable.';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'GPS Speed vs Car Speedometer — Which Is More Accurate?',
+  description: PAGE_DESCRIPTION,
+  path: '/guides/gps-speed-vs-car-speedometer',
+  type: 'article',
+});
+
+const FAQS = [
+  {
+    question: 'Why does my car say 105 km/h when GPS says 100 km/h?',
+    answer:
+      'Automakers calibrate speedometers slightly high so manufacturing tolerances and tire wear never cause the dashboard to under-report your speed and break legal regulations.',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'GPS Speed vs Car Speedometer',
-    description:
-      'Understand why GPS speed and car speedometers differ. Learn how UN ECE Regulation 39 governs dashboard calibration and why tire wear alters speedometer readings.',
+  {
+    question: 'If I change tire size, will my GPS speed still be accurate?',
+    answer:
+      'Yes. Larger or smaller tires change how far your car moves per wheel revolution, shifting your dashboard readout, while GPS measures true distance over the ground regardless of tire size.',
   },
-};
+  {
+    question: 'Can I rely on a phone GPS speedometer instead of my car dashboard?',
+    answer:
+      'No. GPS loses signal in tunnels and under bridges and updates slightly slower than wheel sensors. Use GPS as a secondary reference only, and obey traffic laws using your vehicle’s certified instrumentation.',
+  },
+];
+
+const REFERENCES = [
+  {
+    title: 'UN Regulation No. 39 — Speedometer and odometer equipment (CELEX:42010X0513(03))',
+    source: 'UNECE / EUR-Lex Official Journal',
+    url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:42010X0513(03)',
+    note: 'Establishes anti-underreading limits, including 0 ≤ V1 − V2 ≤ 0.1 V2 + 6 km/h for passenger cars (category M) and goods vehicles (category N)',
+  },
+  {
+    title: 'SAE J1226: Electric Speedometer Specification – On Road',
+    source: 'SAE International',
+    url: 'https://www.sae.org/standards/content/j1226_201108/',
+    note: 'Stabilized North American industry standard specifying electronic speedometer calibration tolerances and positive bias',
+  },
+  {
+    title: '49 CFR § 571.101 (FMVSS 101 — Controls and Displays)',
+    source: 'U.S. Electronic Code of Federal Regulations (eCFR)',
+    url: 'https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571/subpart-B/section-571.101',
+    note: 'U.S. federal requirements for speedometer visibility and miles per hour (mph) labeling',
+  },
+  {
+    title: 'GPS Accuracy',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-accuracy',
+    note: 'Documents typical 4.9 m (16 ft) open-sky smartphone horizontal position accuracy and degradation near buildings, bridges, and trees',
+  },
+  {
+    title: 'GPS Performance (SPS Signal-in-Space Accuracy)',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-performance',
+    note: 'States GPS Standard Positioning Service Signal-in-Space velocity error commitment (≤ 0.2 m/s, 95% any axis) distinct from consumer receiver/environment errors',
+  },
+];
 
 export default function GpsVsCarPage() {
-  const baseUrl = getBaseUrl();
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'GPS Speed vs Car Speedometer — Which Is More Accurate?',
-    description:
-      'Understand why GPS speed and car speedometers differ. Learn how UN ECE Regulation 39 governs dashboard calibration and why tire wear alters speedometer readings.',
-    url: `${baseUrl}/guides/gps-speed-vs-car-speedometer`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${baseUrl}/guides/gps-speed-vs-car-speedometer`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Speedometer',
-      url: baseUrl,
-    },
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'GPS vs Car Speedometer',
-        item: `${baseUrl}/guides/gps-speed-vs-car-speedometer`,
-      },
-    ],
-  };
-
   return (
-    <article className="py-12 md:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <div className="container-main max-w-3xl">
-        <nav className="text-xs mb-6" aria-label="Breadcrumb" style={{ color: 'var(--text-tertiary)' }}>
-          <Link href="/" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Home
-          </Link>
-          <span className="mx-2">›</span>
-          <Link href="/guides" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Guides
-          </Link>
-          <span className="mx-2">›</span>
-          <span style={{ color: 'var(--text-secondary)' }}>GPS vs Car Speedometer</span>
-        </nav>
-
-        <header className="mb-10">
-          <p className="text-sm font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--brand-primary)' }}>
-            Guide
-          </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text-primary)' }}>
-            GPS Speed vs. Car Speedometer: Why They Differ &amp; Which to Trust
-          </h1>
-          <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            When driving with navigation or a mobile speedometer active, your vehicle dashboard and GPS reading will almost
-            always display different numbers. Here is why that difference exists, how regulations govern dashboard displays,
-            and which reading you should rely on.
-          </p>
-        </header>
-
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          {/* Quick Summary Card */}
-          <div
-            className="rounded-xl p-5"
-            style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.15)' }}
-          >
-            <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-primary)' }}>
-              Quick Answer
-            </p>
-            <p>
-              In steady-state highway driving with good satellite visibility, <strong>satellite GPS speed is generally closer to your true ground velocity</strong> than
-              your car&apos;s dashboard. Vehicle speedometers calculate speed from wheel rotation and are legally prohibited by regulations such as UN ECE Regulation 39
-              from ever under-reporting your speed. Consequently, factory speedometers are engineered with a positive margin and typically indicate slightly higher than actual speed.
-            </p>
-          </div>
-
-          {/* Section 1: Why the Difference Exists */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Two Completely Different Measurement Methods
-            </h2>
-            <p className="mb-3">
-              The discrepancy between your dashboard and GPS occurs because the two systems measure completely different physical phenomena:
-            </p>
-            <div className="space-y-3">
-              <div
-                className="p-4 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>
-                  Your Vehicle Speedometer: Rotational Speed
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  Your car does not measure ground speed directly. Instead, sensors on the transmission shaft or wheel hubs measure rotational revolutions per minute (RPM).
-                  The vehicle computer multiplies this RPM by the assumed rolling circumference of the factory tire. If tire tread wears down, tire pressure drops,
-                  or aftermarket wheels are fitted, the true circumference shrinks, causing the wheel to rotate faster at any given road speed and artificially inflating the reading.
-                </p>
-              </div>
-              <div
-                className="p-4 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-primary)' }}>
-                  Your GPS Speedometer: Satellite Doppler Frequency Shift
-                </h3>
-                <p className="text-xs leading-relaxed">
-                  GPS receivers measure your true ground displacement by tracking radio signals from orbiting GNSS satellites. Velocity is computed primarily through
-                  the Doppler frequency shift of incoming microwave signals. GPS is completely unaffected by tire wear, pressure changes, or transmission gearing,
-                  providing an objective measurement of ground velocity across Earth&apos;s surface.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 2: Regulatory Framework */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              International Speedometer Regulations (UN ECE Regulation 39)
-            </h2>
-            <p className="mb-3">
-              Automakers do not leave speedometer calibration to chance. In most global markets, passenger vehicles must comply with
-              <strong>UN ECE Regulation 39</strong>. This standard sets two critical legal requirements:
-            </p>
-            <ol className="list-decimal pl-5 space-y-2 mb-3">
-              <li>
-                <strong>Under-reporting is strictly forbidden:</strong> The speedometer must never indicate a speed lower than actual vehicle speed
-                (<code>Indicated Speed &ge; Actual Speed</code>).
-              </li>
-              <li>
-                <strong>Over-reporting is bounded:</strong> The indicated speed may exceed true speed by no more than 10% plus 4 km/h
-                (<code>Indicated Speed &le; 1.1 &times; Actual Speed + 4 km/h</code>).
-              </li>
-            </ol>
-            <p>
-              Because tires naturally wear down over their lifespan (reducing diameter by ~13 mm between new tread and worn tread) and tire pressure can fluctuate,
-              manufacturers intentionally calibrate production vehicle speedometers with a safety buffer above true speed to ensure that even with worst-case tire wear
-              and high pressure, the car never unlawfully under-reports velocity.
-            </p>
-          </section>
-
-          {/* Section 3: Grade and Elevation Differences */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Steep Hills &amp; Elevation: 2D vs. 3D Velocity
-            </h2>
-            <p className="mb-3">
-              A subtle technical factor occurs on steep mountain roads. Vehicle wheels travel along the true hypotenuse of the road slope (3D surface distance).
-              Many basic consumer GPS applications calculate speed as 2D horizontal displacement across latitude and longitude.
-            </p>
-            <p>
-              However, mathematically, the difference is negligible for road vehicles. On a very steep 10% grade (an angle of roughly 5.7&deg;),
-              the cosine factor is <code>cos(5.7&deg;) &approx; 0.995</code>. At 100 km/h along the slope, horizontal GPS speed would register approximately
-              99.5 km/h — a variance of only 0.5 km/h, which is well within normal GPS receiver tolerances.
-            </p>
-          </section>
-
-          {/* Section 4: Comparison Table */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Feature Comparison: Car Dashboard vs. Satellite GPS
-            </h2>
-            <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Factor
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Car Dashboard Speedometer
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      GPS Speedometer
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Primary Sensor', 'Wheel/transmission pulse counter', 'Multi-GNSS satellite radio receiver'],
-                    ['Typical Accuracy', 'Reads slightly high (regulatory buffer)', '±0.5 to ±1.5 km/h (open sky)'],
-                    ['Tire Wear Dependency', 'Error increases as tread wears down', 'Completely unaffected by tires'],
-                    ['Latency / Responsiveness', 'Instantaneous mechanical/electronic readout', 'Slight lag during rapid braking/acceleration (0.5–1s)'],
-                    ['Tunnels & Garages', 'Continuous operation via wheel sensors', 'Loss of signal until exit'],
-                    ['Legal Status', 'Officially recognized vehicle instrument', 'Informational & calibration reference'],
-                  ].map(([fac, car, gps], i) => (
-                    <tr
-                      key={fac}
-                      style={{
-                        borderTop: '1px solid var(--border-primary)',
-                        backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)',
-                      }}
-                    >
-                      <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>
-                        {fac}
-                      </td>
-                      <td className="px-4 py-2.5">{car}</td>
-                      <td className="px-4 py-2.5">{gps}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Section 5: Which Should You Trust */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Which Speed Reading Should You Follow?
-            </h2>
-            <p className="mb-3">
-              The answer depends on whether your priority is <strong>legal speed limit compliance</strong> or <strong>objective velocity measurement</strong>:
-            </p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>For Speed Enforcement &amp; Law Compliance:</strong> Always drive by your vehicle&apos;s dashboard speedometer.
-                Because your dashboard indicates equal to or slightly above your true speed, obeying posted speed limits according to your
-                dashboard provides an automatic built-in safety margin against speed cameras and radar traps.
-              </li>
-              <li>
-                <strong>For True Ground Velocity &amp; Calibration:</strong> GPS provides the objective scientific reference. If your car dashboard
-                reads 104 km/h on cruise control while GPS consistently registers 100 km/h on a level highway, you know your vehicle has an approximately
-                4 km/h positive offset at that speed.
-              </li>
-            </ul>
-          </section>
-
-          {/* CTA Box */}
-          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-              Check Your Speedometer Offset Live
-            </h3>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Launch our free online GPS speedometer to monitor your true ground speed on your next journey.
-            </p>
-            <Link
-              href="/speedometer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm no-underline"
-              style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}
-            >
-              Open GPS Speedometer →
-            </Link>
-          </div>
-
-          {/* Related Guides */}
-          <div className="pt-6" style={{ borderTop: '1px solid var(--border-primary)' }}>
-            <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Related Guides
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/guides/speedometer-accuracy"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                Speedometer Accuracy
-              </Link>
-              <Link
-                href="/guides/how-accurate-is-gps-speed"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                GPS Speed Accuracy
-              </Link>
-              <Link
-                href="/guides/how-gps-speed-works"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                How GPS Speed Works
-              </Link>
-            </div>
-          </div>
-        </div>
+    <GuideLayout
+      breadcrumbLabel="GPS vs Car Speedometer"
+      path="/guides/gps-speed-vs-car-speedometer"
+      title="GPS Speed vs Car Speedometer — Which Is More Accurate?"
+      headline="GPS Speed vs Car Speedometer — Which Is More Accurate?"
+      lead="Your car’s dashboard speedometer almost always reads slightly higher than a GPS readout. Here is the engineering and legal reason why—and where GPS falls short."
+      description={PAGE_DESCRIPTION}
+      faqs={FAQS}
+      references={REFERENCES}
+      ctaTitle="Compare Your Car Dashboard Safely"
+      ctaDescription="Have a passenger check our browser GPS speedometer on an open highway to measure your vehicle’s calibration offset."
+      secondaryCtaHref="/guides/speedometer-accuracy"
+      secondaryCtaLabel="Read Accuracy Guide"
+      relatedLinks={[
+        { href: '/guides/speedometer-accuracy', label: 'Speedometer Accuracy' },
+        { href: '/guides/how-accurate-is-gps-speed', label: 'How Accurate Is GPS Speed?' },
+        { href: '/speed-converter/kmh-to-mph', label: 'km/h to mph Converter' },
+        { href: '/speed-converter/mph-to-kmh', label: 'mph to km/h Converter' },
+      ]}
+    >
+      <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.18)' }}>
+        <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-text)' }}>Quick Answer</p>
+        <p>
+          On steady, straight highways under clear sky, GPS speed is often closer to true ground speed than a vehicle dashboard because automakers legally calibrate speedometers with an intentional positive buffer so they never under-read. However, dashboard speedometers respond instantaneously and keep working inside tunnels, and GPS velocity accuracy depends on clear sky visibility and device hardware.
+        </p>
       </div>
-    </article>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>How Vehicle Speedometers Calculate Speed</h2>
+        <p className="mb-3">
+          Modern vehicles count pulses from transmission or ABS wheel-speed sensors and multiply wheel revolutions per minute (RPM) by the factory tire circumference:
+        </p>
+        <div className="rounded-lg p-4 text-sm font-mono mb-3" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+          Speed (km/h) = (Wheel RPM × Tire Circumference in meters × 60) ÷ 1,000
+        </div>
+        <p>
+          <strong>Worked example:</strong> If a tire has a 2.05 m rolling circumference and rotates at 800 RPM, the true road speed is (800 × 2.05 × 60) ÷ 1,000 = <strong>98.4 km/h</strong> (61.14 mph). If tread wear reduces circumference by 2% to 2.009 m, actual speed drops to 96.43 km/h even while the car still thinks you are traveling at 98.4 km/h.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Why Regulations Force Speedometers to Read High</h2>
+        <p className="mb-3">
+          Under UN ECE Regulation No. 39 (adopted across Europe, the UK, Australia, and many Asian markets), a vehicle speedometer may never display less than actual road speed. For passenger cars and commercial vehicles (UN categories M and N), the legal tolerance band is:
+        </p>
+        <div className="rounded-lg p-4 text-sm font-mono mb-3" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+          0 ≤ (Indicated Speed − Actual Speed) ≤ 0.1 × Actual Speed + 6 km/h
+        </div>
+        <p>
+          (Light two- and three-wheeled mopeds in categories L1 and L2 use a +4 km/h constant, while motorcycles in categories L3–L5 use +8 km/h.) At a true ground speed of 100 km/h (62.14 mph), a legal passenger-car dashboard may read anywhere between 100 km/h and 116 km/h. Most automakers target a deliberate +2% to +5% buffer (reading roughly 102–105 km/h) so low tire pressure or replacement tires never cause an illegal under-read. In North America, where FMVSS 101 regulates display rules without a fixed federal accuracy formula, automakers have similarly followed SAE J1226 positive-bias guidelines.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Side-by-Side Comparison</h2>
+        <div className="rounded-xl overflow-x-auto border" style={{ borderColor: 'var(--border-primary)' }}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Aspect</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Car Speedometer</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>GPS Speedometer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Measurement basis', 'Wheel / transmission rotation', 'Satellite Doppler & position'],
+                ['Steady highway accuracy', 'Usually reads high (positive UN R39 / SAE bias)', 'Close to true ground speed under clear sky; degrades with multipath or blockage'],
+                ['Affected by tire size/wear', 'Yes', 'No'],
+                ['Works in tunnels & garages', 'Yes (always available)', 'No (needs sky view)'],
+                ['Acceleration response', 'Instantaneous', '0.5–2 second smoothing lag'],
+                ['Legal certification', 'Approved vehicle instrument', 'Informational estimate only'],
+              ].map(([aspect, car, gps], i) => (
+                <tr key={aspect} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
+                  <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{aspect}</td>
+                  <td className="px-4 py-2.5">{car}</td>
+                  <td className="px-4 py-2.5">{gps}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Practical Takeaway</h2>
+        <p>
+          When cruising steadily on an open road, GPS tells you your true ground velocity—useful when checking whether aftermarket tires threw off your odometer or translating between{' '}
+          <Link href="/speed-converter/kmh-to-mph" className="underline" style={{ color: 'var(--brand-text)' }}>
+            km/h and mph
+          </Link>
+          . During city driving, tunnels, and rapid braking, rely on your vehicle’s built-in dashboard.
+        </p>
+      </section>
+    </GuideLayout>
   );
 }

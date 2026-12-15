@@ -1,339 +1,161 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import GuideLayout from '@/components/GuideLayout';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'How Accurate Is GPS Speed?',
-  description:
-    'Detailed technical guide on GPS speed accuracy factors. Understand receiver hardware, satellite geometry, signal blockage, and Doppler velocity calculations.',
-  alternates: { canonical: '/guides/how-accurate-is-gps-speed' },
-  openGraph: {
-    title: 'How Accurate Is GPS Speed?',
-    description:
-      'Detailed technical guide on GPS speed accuracy factors. Understand receiver hardware, satellite geometry, signal blockage, and Doppler velocity calculations.',
-    url: '/guides/how-accurate-is-gps-speed',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'article',
+const PAGE_DESCRIPTION =
+  'Understand GPS position accuracy vs. GPS speed accuracy, what official GPS.gov standards specify, why multipath degrades readings, and how to improve browser velocity tracking.';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'How Accurate Is GPS Speed? — Error Ranges & Testing Tips',
+  description: PAGE_DESCRIPTION,
+  path: '/guides/how-accurate-is-gps-speed',
+  type: 'article',
+});
+
+const FAQS = [
+  {
+    question: 'Why does GPS speed sometimes jump while I am standing still?',
+    answer:
+      'Near buildings or indoors, reflected satellite signals (multipath error) shift your apparent position by a few meters each second. Good speedometers apply a stationary threshold around 1 km/h (0.28 m/s) to filter out resting drift.',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'How Accurate Is GPS Speed?',
-    description:
-      'Detailed technical guide on GPS speed accuracy factors. Understand receiver hardware, satellite geometry, signal blockage, and Doppler velocity calculations.',
+  {
+    question: 'Does dual-frequency GPS (L1 + L5) improve phone speed readings?',
+    answer:
+      'Yes. Modern smartphones supporting dual-frequency GNSS reject reflected multipath signals much better in city centers, tightening both position and velocity error margins.',
   },
-};
+  {
+    question: 'Is GPS speed accurate on trains, boats, and airplanes?',
+    answer:
+      'On boats with clear sky view, GPS speed is highly accurate relative to the ground (Speed Over Ground). On trains or aircraft, metal fuselages can block signals unless you sit directly beside a window.',
+  },
+];
+
+const REFERENCES = [
+  {
+    title: 'GPS Accuracy',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-accuracy',
+    note: 'Reports typical 4.9 m (16 ft) open-sky smartphone horizontal position accuracy and explains degradation near buildings, bridges, and trees',
+  },
+  {
+    title: 'GPS Performance (SPS Signal-in-Space Accuracy)',
+    source: 'GPS.gov (U.S. Government)',
+    url: 'https://www.gps.gov/gps-performance',
+    note: 'Documents the GPS Standard Positioning Service Signal-in-Space velocity error commitment (≤ 0.2 m/s, 95% any axis) as distinct from device-level receiver factors',
+  },
+  {
+    title: 'Raw GNSS Measurements (Dual-Frequency L1 + L5)',
+    source: 'Android Developers',
+    url: 'https://developer.android.com/develop/sensors-and-location/sensors/gnss',
+    note: 'Documents how dual-frequency GNSS receivers improve multipath rejection and velocity estimation on modern smartphones',
+  },
+  {
+    title: 'Geolocation API Specification',
+    source: 'W3C',
+    url: 'https://www.w3.org/TR/geolocation/',
+    note: 'Defines GeolocationCoordinates.accuracy (95% confidence horizontal error in meters) and speed',
+  },
+];
 
 export default function HowAccurateIsGpsSpeedPage() {
-  const baseUrl = getBaseUrl();
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'How Accurate Is GPS Speed? Key Factors & Environmental Influences',
-    description:
-      'Detailed technical guide on GPS speed accuracy factors. Understand receiver hardware, satellite geometry, signal blockage, and Doppler velocity calculations.',
-    url: `${baseUrl}/guides/how-accurate-is-gps-speed`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${baseUrl}/guides/how-accurate-is-gps-speed`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Speedometer',
-      url: baseUrl,
-    },
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'GPS Accuracy',
-        item: `${baseUrl}/guides/how-accurate-is-gps-speed`,
-      },
-    ],
-  };
-
   return (
-    <article className="py-12 md:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <div className="container-main max-w-3xl">
-        <nav className="text-xs mb-6" aria-label="Breadcrumb" style={{ color: 'var(--text-tertiary)' }}>
-          <Link href="/" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Home
-          </Link>
-          <span className="mx-2">›</span>
-          <Link href="/guides" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Guides
-          </Link>
-          <span className="mx-2">›</span>
-          <span style={{ color: 'var(--text-secondary)' }}>GPS Accuracy</span>
-        </nav>
-
-        <header className="mb-10">
-          <p className="text-sm font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--brand-primary)' }}>
-            Guide
-          </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text-primary)' }}>
-            How Accurate Is GPS Speed? Key Factors &amp; Environmental Influences
-          </h1>
-          <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Satellite-based speed measurement is widely used in automotive navigation, aviation, and smartphone applications.
-            Here is an objective look at how GPS velocity is computed, what influences measurement accuracy, and why readings
-            vary across devices and environments.
-          </p>
-        </header>
-
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          {/* Quick Summary Card */}
-          <div
-            className="rounded-xl p-5"
-            style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.15)' }}
-          >
-            <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-primary)' }}>
-              Quick Answer
-            </p>
-            <p>
-              GPS speed accuracy is not a single fixed figure. In practical everyday use, GNSS speed accuracy depends heavily on
-              receiver hardware, antenna design, satellite geometry, signal blockage, atmospheric conditions, and vehicle dynamics.
-              While Doppler-derived velocity can provide useful and responsive speed estimates during steady motion under open skies,
-              actual accuracy varies considerably between different devices and environments.
-            </p>
-          </div>
-
-          {/* Section 1: Measurement Methods */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              How GPS Determines Velocity: Doppler Shift vs. Position Deltas
-            </h2>
-            <p className="mb-3">
-              Many people assume a GPS speedometer works simply by recording latitude and longitude once per second and dividing the distance
-              by elapsed time. While this &quot;position delta&quot; method is used as a fallback when signal quality is marginal, it is prone to noise:
-              small positional uncertainties can produce erratic speed spikes when differentiated over short intervals.
-            </p>
-            <p className="mb-3">
-              Modern GNSS (Global Navigation Satellite System) receivers primarily estimate velocity using the <strong>Doppler frequency shift</strong> of
-              incoming satellite radio waves. Because orbiting satellites broadcast carrier signals at known frequencies, relative motion between the satellite
-              and receiver causes minute frequency shifts. By resolving Doppler measurements across multiple satellites simultaneously, the receiver
-              computes a direct velocity vector that is substantially smoother and more responsive than simple coordinate differencing.
-            </p>
-            <p>
-              Empirical investigations, including research by Witte and Wilson on non-differential GPS speed determination, demonstrate that Doppler-derived
-              measurements can provide an effective ground-speed estimate during steady-state motion. However, these studies also demonstrate that accuracy
-              degrades significantly during rapid acceleration, sharp cornering, or when satellite signals are partially blocked.
-            </p>
-          </section>
-
-          {/* Section 2: Space Segment vs Smartphone Reality */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Signal-in-Space Specifications vs. Smartphone Reality
-            </h2>
-            <p className="mb-3">
-              According to official U.S. government performance standards published on <strong>GPS.gov</strong>, the GPS space segment delivers an
-              exceptionally stable signal, specifying a User Range Rate Error (URRE) of &le; 0.006 m/s over any 3-second interval under nominal conditions.
-            </p>
-            <p>
-              However, <strong>GPS.gov explicitly emphasizes that space-segment specifications are not a direct guarantee of consumer smartphone speed accuracy</strong>.
-              A consumer mobile device must contend with real-world variables that satellite transmitters cannot control: compact internal patch antennas,
-              power-saving operating system constraints, radio-frequency noise from cellular modems, atmospheric signal refraction, and physical obstructions.
-            </p>
-          </section>
-
-          {/* Section 3: Factors Influencing Accuracy */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Primary Factors Influencing Measurement Accuracy
-            </h2>
-            <div className="space-y-3">
-              <div>
-                <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--text-primary)' }}>
-                  1. Satellite Geometry and Dilution of Precision (DOP)
-                </h3>
-                <p>
-                  To compute a reliable 3D velocity vector, your receiver needs clear line-of-sight signals from multiple satellites distributed widely
-                  across the sky. When visible satellites are clustered closely together, geometric dilution of precision (HDOP/PDOP) increases,
-                  multiplying measurement uncertainty.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--text-primary)' }}>
-                  2. Multipath Signal Reflections
-                </h3>
-                <p>
-                  In urban environments with tall buildings (&quot;urban canyons&quot;), or alongside steep rock faces, satellite signals reflect off
-                  vertical surfaces before reaching your antenna. These delayed, reflected paths distort carrier wave phases, degrading both position
-                  and speed calculations.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--text-primary)' }}>
-                  3. Atmospheric and Ionospheric Refraction
-                </h3>
-                <p>
-                  Radio waves travel through Earth&apos;s ionosphere and troposphere, where charged particles, water vapor, and temperature layers
-                  slightly bend and delay signals. While multi-band receivers (such as dual-frequency L1/L5 GNSS in newer phones) mitigate some of this
-                  distortion, single-frequency receivers remain susceptible to atmospheric variability.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--text-primary)' }}>
-                  4. Vehicle Dynamics and Filter Latency
-                </h3>
-                <p>
-                  GPS velocity estimation is most consistent during steady cruising. During abrupt emergency braking or rapid acceleration, consumer
-                  receivers apply mathematical smoothing filters (such as Kalman filters) across consecutive samples, introducing a slight delay
-                  before the readout reflects instantaneous vehicle speed.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 4: Environmental Performance Overview */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Environmental Performance &amp; Signal Conditions
-            </h2>
-            <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Operating Environment
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Signal Reliability
-                    </th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Key Environmental Influence
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Open Highway / Rural Sky', 'Optimal', 'Unobstructed line-of-sight to high satellite count; minimal multipath'],
-                    ['Suburban Roads', 'Good', 'Occasional tree canopy or residential rooftops causing minor attenuation'],
-                    ['Urban Canyons (High-rises)', 'Degraded', 'Severe multipath signal reflections from glass and concrete structures'],
-                    ['Dense Forest Canopy', 'Reduced', 'Foliage and moisture absorb and scatter microwave frequencies'],
-                    ['Tunnels & Underpasses', 'Unavailable', 'Complete physical obstruction of satellite radio signals'],
-                    ['Indoors / Basements', 'Unreliable', 'Structural building materials heavily attenuate GNSS signals'],
-                  ].map(([env, rel, inf], i) => (
-                    <tr
-                      key={env}
-                      style={{
-                        borderTop: '1px solid var(--border-primary)',
-                        backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)',
-                      }}
-                    >
-                      <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>
-                        {env}
-                      </td>
-                      <td className="px-4 py-2.5">{rel}</td>
-                      <td className="px-4 py-2.5" style={{ color: 'var(--text-tertiary)' }}>
-                        {inf}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Section 5: Practical Tips */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Best Practices for Maximizing GPS Speed Accuracy
-            </h2>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>
-                <strong>Provide Unobstructed Sky Visibility:</strong> Mount your device on the vehicle dashboard or windshield where the internal antenna has an open view through non-metallized glass.
-              </li>
-              <li>
-                <strong>Allow Initial Ephemeris Lock:</strong> After tapping &quot;Start&quot;, wait 15 to 30 seconds for the receiver to download current satellite orbital data before accelerating.
-              </li>
-              <li>
-                <strong>Mount the Device Firmly:</strong> Keep your smartphone in a rigid cradle. Handling or waving the device while in motion introduces erratic sensor accelerations.
-              </li>
-              <li>
-                <strong>Enable High-Accuracy Mode:</strong> Ensure your mobile operating system has granted full high-accuracy location permissions rather than approximate/cellular positioning.
-              </li>
-              <li>
-                <strong>Understand Road Incline Effects:</strong> Standard consumer GPS reports 2D horizontal ground velocity. On steep mountain grades (such as a 10% slope), actual road surface distance slightly exceeds horizontal distance by about 0.5%, a negligible difference for everyday driving.
-              </li>
-            </ul>
-          </section>
-
-          {/* CTA Box */}
-          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-              Test Your Speed in Real Time
-            </h3>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Open our web speedometer outdoors to observe satellite speed tracking, trip statistics, and accuracy metrics.
-            </p>
-            <Link
-              href="/speedometer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm no-underline"
-              style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}
-            >
-              Open GPS Speedometer →
-            </Link>
-          </div>
-
-          {/* Related Guides */}
-          <div className="pt-6" style={{ borderTop: '1px solid var(--border-primary)' }}>
-            <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Related Guides
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/guides/how-gps-speed-works"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                How GPS Speed Works
-              </Link>
-              <Link
-                href="/guides/gps-speed-vs-car-speedometer"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                GPS vs Car Speedometer
-              </Link>
-              <Link
-                href="/guides/phone-as-speedometer"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                Phone as Speedometer
-              </Link>
-            </div>
-          </div>
-        </div>
+    <GuideLayout
+      breadcrumbLabel="GPS Speed Accuracy"
+      path="/guides/how-accurate-is-gps-speed"
+      title="How Accurate Is GPS Speed?"
+      headline="How Accurate Is GPS Speed?"
+      lead="GPS position accuracy and GPS speed accuracy are different measurements. Learn what official standards specify, why readings vary by environment, and how to minimize drift."
+      description={PAGE_DESCRIPTION}
+      faqs={FAQS}
+      references={REFERENCES}
+      ctaTitle="Check Live Signal Accuracy"
+      ctaDescription="Our GPS speedometer displays real-time GPS accuracy in meters alongside your smoothed ground speed."
+      secondaryCtaHref="/guides/phone-as-speedometer"
+      secondaryCtaLabel="Phone Setup Guide"
+      relatedLinks={[
+        { href: '/guides/how-gps-speed-works', label: 'How GPS Speed Works' },
+        { href: '/guides/gps-speed-vs-car-speedometer', label: 'GPS vs Car Speedometer' },
+        { href: '/guides/speedometer-accuracy', label: 'Speedometer Accuracy' },
+        { href: '/speed-converter/kmh-to-mph', label: 'km/h to mph Converter' },
+      ]}
+    >
+      <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.18)' }}>
+        <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-text)' }}>Quick Answer</p>
+        <p>
+          <strong>GPS.gov&apos;s 4.9 m (16 ft)</strong> open-sky figure describes smartphone <strong>horizontal position accuracy</strong>, not speed accuracy. For velocity, the GPS Standard Positioning Service (SPS) Signal-in-Space standard specifies a broadcast velocity accuracy commitment of <strong>≤ 0.2 m/s (95%, any axis)</strong>. In real-world use on a smartphone browser, actual speed error depends on whether the device provides hardware Doppler velocity (<code>coords.speed</code>) or falls back to position-delta math, as well as multipath reflections near buildings, tree cover, and acceleration.
+        </p>
       </div>
-    </article>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Position Accuracy vs. Speed Accuracy</h2>
+        <p className="mb-3">
+          It is important not to confuse <strong>position accuracy</strong> (where you are on a map) with <strong>speed accuracy</strong> (how fast you are moving):
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Horizontal position accuracy:</strong> GPS.gov states that GPS-enabled smartphones are typically accurate to within a <strong>4.9 m (16 ft) radius</strong> under open sky, and that accuracy worsens near buildings, bridges, and trees.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Speed (velocity) accuracy:</strong> Dedicated GNSS chipsets estimate velocity mainly from satellite <strong>Doppler frequency shifts</strong> rather than subtracting two noisy map coordinates. While the GPS SPS Signal-in-Space specification commits to <strong>≤ 0.2 m/s</strong> (95% velocity error, any axis) for the satellite broadcast signal, consumer phone performance varies with antenna design, multipath reflections, and software smoothing—and degrades further if a browser lacks native <code>coords.speed</code> and must fall back to position-delta calculations.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>How Different Environments Affect Position &amp; Speed</h2>
+        <div className="rounded-xl overflow-x-auto border" style={{ borderColor: 'var(--border-primary)' }}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Environment</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Typical Speed Reading Behavior</th>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Horizontal Position Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Open highway / water (clear sky)', 'Best conditions for steady Doppler velocity with minimal multipath', 'Smartphone open-sky benchmark ~4.9 m radius (GPS.gov)'],
+                ['Suburban roads (low buildings)', 'Generally stable at steady speed; minor smoothing lag on turns', 'Moderate degradation near structures'],
+                ['Dense forest / tree canopy', 'Signal attenuation increases velocity jitter and noise', 'Degraded position accuracy under foliage'],
+                ['Urban canyon (skyscrapers)', 'Multipath reflections can cause brief speed spikes or lag', 'Significantly degraded near tall buildings'],
+                ['Indoors (near windows)', 'Unreliable drift; false speed spikes even while stationary', 'Heavily degraded or cell/Wi-Fi fallback'],
+                ['Tunnels / underground', 'No satellite velocity available', 'No GNSS lock'],
+              ].map(([cond, speed, pos], i) => (
+                <tr key={cond} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
+                  <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{cond}</td>
+                  <td className="px-4 py-2.5">{speed}</td>
+                  <td className="px-4 py-2.5">{pos}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Why Position Error Causes Speed Error in Fallback Mode</h2>
+        <p>
+          <strong>Worked example:</strong> Imagine a cyclist riding at exactly 20 km/h (5.56 m/s). If the browser falls back to position-delta math and two consecutive 1-second GPS coordinates have ±3 m of random scatter along the travel direction, the apparent distance covered in 1 second could read anywhere from 2.56 m to 8.56 m—swinging raw unsmoothed speed between 9.2 km/h and 30.8 km/h! That is why Doppler velocity and exponential moving average (EMA) smoothing are vital for readable speed gauges.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>6 Ways to Get Cleaner GPS Speed Readings</h2>
+        <ul className="list-disc pl-5 space-y-2">
+          <li><strong style={{ color: 'var(--text-primary)' }}>Keep clear sky overhead:</strong> Place your mounted phone near the windshield or handlebars rather than inside a glovebox or pocket.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Wait 15–30 seconds before moving:</strong> Give the GNSS receiver time to acquire satellites and settle accuracy below 15 meters.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Enable Precise Location:</strong> On iOS and Android, disable &ldquo;approximate location&rdquo; so the browser receives real GPS chip updates rather than Wi-Fi/cell triangulation.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Maintain steady speed for checks:</strong> Compare GPS against your dashboard only on flat, straight roads at constant cruise speed.</li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Watch the accuracy badge:</strong> Our{' '}
+            <Link href="/speedometer" className="underline" style={{ color: 'var(--brand-text)' }}>
+              GPS speedometer
+            </Link>{' '}
+            warns you whenever accuracy degrades above ±50 meters.
+          </li>
+          <li><strong style={{ color: 'var(--text-primary)' }}>Avoid battery-saver throttling:</strong> Low-power modes on some phones reduce GPS polling frequency.</li>
+        </ul>
+      </section>
+    </GuideLayout>
   );
 }

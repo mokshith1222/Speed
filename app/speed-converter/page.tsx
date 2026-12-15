@@ -1,35 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SpeedConverterWidget from '@/components/SpeedConverterWidget';
-import { CONVERSION_PAIRS } from '@/lib/conversion-engine';
+import { CONVERSION_PAIRS, convert, formatConversion, formatFixed } from '@/lib/conversion-engine';
 import { getBaseUrl } from '@/lib/site-config';
+import { buildPageMetadata, createBreadcrumbSchema, serializeJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Speed Converter: km/h, kph, mph, knots & m/s',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Speed Converter — km/h, kph, mph, Knots & m/s Calculator',
   description:
-    'Free online speed converter. Instantly convert between km/h (kph), mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
-  alternates: {
-    canonical: '/speed-converter',
-  },
-  openGraph: {
-    title: 'Speed Converter: km/h, kph, mph, knots & m/s',
-    description:
-      'Free online speed converter. Instantly convert between km/h (kph), mph, knots, and m/s with verified formulas, conversion tables, and step-by-step calculations.',
-    url: '/speed-converter',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Speed Converter: km/h, kph, mph, knots & m/s',
-    description:
-      'Convert between km/h (kph), mph, knots, and m/s instantly with verified calculation formulas and tables.',
-  },
-};
+    'Convert between km/h (kph), mph, knots, and m/s instantly using exact international conversion factors. Includes dedicated unit calculators, formulas, and speed charts.',
+  path: '/speed-converter',
+  absoluteTitle: true,
+});
+
+const QUICK_BENCHMARKS = [
+  { label: '32 km/h (kph) → mph', value: `${formatConversion(convert(32, 'kmh', 'mph'), 4)} mph`, href: '/speed-converter/kmh-to-mph' },
+  { label: '150 km/h (kph) → mph', value: `${formatConversion(convert(150, 'kmh', 'mph'), 4)} mph`, href: '/speed-converter/kmh-to-mph' },
+  { label: '10 mph → km/h (kph)', value: `${formatConversion(convert(10, 'mph', 'kmh'), 4)} km/h`, href: '/speed-converter/mph-to-kmh' },
+  { label: '60 mph → km/h (kph)', value: `${formatFixed(convert(60, 'mph', 'kmh'), 2)} km/h`, href: '/speed-converter/mph-to-kmh' },
+  { label: '100 knots → km/h', value: `${formatConversion(convert(100, 'knots', 'kmh'), 4)} km/h`, href: '/speed-converter/knots-to-kmh' },
+  { label: '10 m/s → km/h', value: `${formatConversion(convert(10, 'ms', 'kmh'), 4)} km/h`, href: '/speed-converter/mps-to-kmh' },
+];
 
 export default function SpeedConverterPage() {
   const baseUrl = getBaseUrl();
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Speed Converter', path: '/speed-converter' },
+  ]);
 
   const webAppSchema = {
     '@context': 'https://schema.org',
@@ -37,10 +36,9 @@ export default function SpeedConverterPage() {
     name: 'Speed Converter',
     url: `${baseUrl}/speed-converter`,
     description:
-      'Free online speed converter to convert between km/h, mph, knots, and m/s.',
+      'Convert between km/h (kph), mph, knots, and m/s instantly using exact international mathematical conversion factors.',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -48,39 +46,21 @@ export default function SpeedConverterPage() {
     },
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Speed Converter',
-        item: `${baseUrl}/speed-converter`,
-      },
-    ],
-  };
-
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(webAppSchema) }}
       />
+
       <section className="py-8 md:py-12" aria-labelledby="converter-heading">
         <div className="container-main">
-          <div className="text-center mb-8">
-            <p className="text-sm font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--brand-primary)' }}>
+          <div className="text-center mb-8 max-w-2xl mx-auto">
+            <p className="text-sm font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--brand-text)' }}>
               Free Tool
             </p>
             <h1
@@ -90,13 +70,38 @@ export default function SpeedConverterPage() {
             >
               Speed Converter
             </h1>
-            <p className="text-base max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-              Convert between kilometers per hour (km/h, also called kph), miles per hour (mph), knots, and meters per second (m/s) instantly.
-              Select your units, enter a velocity, and view exact mathematical results.
+            <p className="text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Convert between km/h (kph / kmh), mph, knots, and m/s instantly using exact international conversion factors.
             </p>
           </div>
 
-          <SpeedConverterWidget />
+          <SpeedConverterWidget presets={[18, 20, 30, 32, 60, 100, 150, 250]} defaultValue="100" />
+        </div>
+      </section>
+
+      {/* Common Lookups */}
+      <section className="py-10 md:py-12" aria-labelledby="benchmarks-heading">
+        <div className="container-main max-w-3xl">
+          <h2 id="benchmarks-heading" className="text-2xl font-bold mb-5" style={{ color: 'var(--text-primary)' }}>
+            Common Speed Lookups
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {QUICK_BENCHMARKS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-xl p-4 border no-underline transition-colors"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
+              >
+                <p className="text-xs font-medium mb-1" style={{ color: 'var(--text-tertiary)' }}>
+                  {item.label}
+                </p>
+                <p className="text-lg font-bold tabular-nums" style={{ color: 'var(--brand-text)', fontFamily: 'var(--font-geist-mono)' }}>
+                  {item.value}
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -104,7 +109,7 @@ export default function SpeedConverterPage() {
       <section className="py-12 md:py-16" style={{ backgroundColor: 'var(--bg-secondary)' }} aria-labelledby="converters-heading">
         <div className="container-main max-w-3xl">
           <h2 id="converters-heading" className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-            Popular Speed Conversions
+            All Speed Conversion Calculators
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {CONVERSION_PAIRS.map((pair) => (
@@ -117,11 +122,11 @@ export default function SpeedConverterPage() {
                   border: '1px solid var(--border-primary)',
                 }}
               >
-                <div className="text-lg font-bold mb-1" style={{ color: 'var(--brand-primary)' }}>
+                <div className="text-lg font-bold mb-1" style={{ color: 'var(--brand-text)' }}>
                   {pair.title}
                 </div>
                 <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                  Conversion table, step-by-step formula, and calculator
+                  Interactive calculator, exact formula, worked examples, and chart
                 </p>
               </Link>
             ))}
@@ -129,147 +134,34 @@ export default function SpeedConverterPage() {
         </div>
       </section>
 
-      {/* Comprehensive Educational & Mathematical Section */}
+      {/* Explanation */}
       <section className="py-12 md:py-16" aria-labelledby="about-converter">
         <div className="container-main max-w-3xl">
           <h2 id="about-converter" className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
-            The Mathematics of Speed Conversion
+            How Speed Conversion Works
           </h2>
-          <div className="space-y-6 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          <div className="space-y-4 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <p>
-              Speed is defined as the magnitude of velocity, representing distance traveled per unit of time (<code>v = &Delta;d / &Delta;t</code>).
-              Because historical standards evolved independently across civil transport, naval navigation, and experimental physics,
-              different systems developed unique unit definitions. Converting between these units requires applying exact mathematical ratios.
+              Speed measures distance traveled per unit of time. Road networks in most countries use kilometers per hour (km/h, often searched as kph or kmh), the US and UK use miles per hour (mph), aviation and maritime shipping use knots, and science relies on meters per second (m/s).
             </p>
-
-            <div>
-              <h3 className="text-base font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                Exact Conversion Factors (to SI Base Unit m/s)
-              </h3>
-              <p className="mb-3">
-                All conversions on this platform use meters per second (m/s) as the precision intermediate base unit to prevent cumulative rounding drift:
-              </p>
-              <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                      <th className="px-4 py-2.5 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Unit</th>
-                      <th className="px-4 py-2.5 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Factor to m/s</th>
-                      <th className="px-4 py-2.5 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Factor to km/h</th>
-                      <th className="px-4 py-2.5 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Factor to mph</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ['1 km/h', '1 / 3.6 (0.277778 m/s)', '1.000000 km/h', '0.621371 mph'],
-                      ['1 mph', '0.447040 m/s', '1.609344 km/h', '1.000000 mph'],
-                      ['1 knot', '1.852 / 3.6 (0.514444... m/s)', '1.852000 km/h', '1.150779 mph'],
-                      ['1 m/s', '1.000000 m/s', '3.600000 km/h', '2.236936 mph'],
-                    ].map(([unit, ms, kmh, mph], i) => (
-                      <tr
-                        key={unit}
-                        style={{
-                          borderTop: '1px solid var(--border-primary)',
-                          backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)',
-                        }}
-                      >
-                        <td className="px-4 py-2 font-medium" style={{ color: 'var(--text-primary)' }}>{unit}</td>
-                        <td className="px-4 py-2 font-mono">{ms}</td>
-                        <td className="px-4 py-2 font-mono">{kmh}</td>
-                        <td className="px-4 py-2 font-mono">{mph}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-base font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                Why Precision Matters: The Knots Benchmark
-              </h3>
-              <p>
-                In maritime navigation and aviation, truncating conversion factors leads to cumulative navigational errors over long journeys.
-                By international convention, 1 international nautical mile equals exactly 1,852 meters. Therefore, 1 knot equals exactly 1.852 km/h.
-                For example, converting 500 knots to km/h yields exactly <code>500 &times; 1.852 = 926.0 km/h</code>.
-                Our conversion engine uses exact fraction representations to maintain zero-drift floating point accuracy across calculations and tables.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-base font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-                Need Live Speed Tracking?
-              </h3>
-              <p>
-                If you are on the road, cycling, or on a boat and want to measure your actual velocity right now, try our{' '}
-                <Link href="/speedometer" className="font-medium underline" style={{ color: 'var(--brand-primary)' }}>
-                  GPS Speedometer
-                </Link>
-                . It computes your true ground velocity directly in your browser using satellite GNSS Doppler signals, with zero coordinate transmission to servers.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Educational Guides & Unit Standards */}
-      <section className="py-12 md:py-16" style={{ backgroundColor: 'var(--bg-secondary)' }} aria-labelledby="guides-heading">
-        <div className="container-main max-w-3xl">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 id="guides-heading" className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                Speed Unit Guides &amp; Educational Resources
-              </h2>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                Original guides explaining speed unit histories, global standards, and conversion mathematics.
-              </p>
-            </div>
-            <Link
-              href="/guides"
-              className="text-xs font-semibold no-underline hover:underline shrink-0"
-              style={{ color: 'var(--brand-primary)' }}
-            >
-              All Guides →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/guides/speed-units-explained"
-              className="p-4 rounded-xl border no-underline transition-colors block"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-            >
-              <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-primary)' }}>
-                Speed Units Explained →
-              </h3>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Origins, formulas, and domain usage for km/h, mph, knots, and m/s.
-              </p>
-            </Link>
-            <Link
-              href="/guides/kmh-vs-mph"
-              className="p-4 rounded-xl border no-underline transition-colors block"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-            >
-              <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-primary)' }}>
-                km/h vs. mph Guide →
-              </h3>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Global road adoption, mental conversion tricks, and speed limit comparisons.
-              </p>
-            </Link>
-            <Link
-              href="/guides/what-are-knots"
-              className="p-4 rounded-xl border no-underline transition-colors block"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-            >
-              <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-primary)' }}>
-                What Are Knots? →
-              </h3>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Nautical mile history, navigation charts, and aviation airspeed.
-              </p>
-            </Link>
+            <p>
+              Every converter on this site computes directly from exact SI definitions: 1 international mile equals 1,609.344 meters (1 mph = 1.609344 km/h), 1 international nautical mile equals 1,852 meters (1 knot = 1.852 km/h), and 1 m/s equals 3.6 km/h.
+            </p>
+            <p>
+              Want to learn more or check your live travel speed? Explore our{' '}
+              <Link href="/guides/kmh-vs-mph" className="font-medium underline" style={{ color: 'var(--brand-text)' }}>
+                km/h vs mph guide
+              </Link>
+              ,{' '}
+              <Link href="/guides/speed-units-explained" className="font-medium underline" style={{ color: 'var(--brand-text)' }}>
+                speed units overview
+              </Link>
+              , or launch the{' '}
+              <Link href="/speedometer" className="font-medium underline" style={{ color: 'var(--brand-text)' }}>
+                live GPS Speedometer
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>

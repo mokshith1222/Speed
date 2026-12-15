@@ -1,346 +1,178 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getBaseUrl } from '@/lib/site-config';
+import GuideLayout from '@/components/GuideLayout';
+import { convert, formatConversion } from '@/lib/conversion-engine';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Speed Units Explained: km/h, mph, m/s, Knots',
-  description:
-    'Comprehensive guide explaining all major speed units (km/h, mph, m/s, knots, Mach), their physical formulas, historical origins, and conversion factors.',
-  alternates: { canonical: '/guides/speed-units-explained' },
-  openGraph: {
-    title: 'Speed Units Explained: km/h, mph, m/s, Knots',
-    description:
-      'Comprehensive guide explaining all major speed units (km/h, mph, m/s, knots, Mach), their physical formulas, historical origins, and conversion factors.',
-    url: '/guides/speed-units-explained',
-    siteName: 'Speedometer',
-    locale: 'en_US',
-    type: 'article',
+const PAGE_DESCRIPTION =
+  'Complete reference to km/h, mph, m/s, knots, and Mach: exact SI conversion factors, worked physics and road examples, and when each speed unit is used.';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Speed Units Explained — km/h, mph, m/s, Knots & Mach',
+  description: PAGE_DESCRIPTION,
+  path: '/guides/speed-units-explained',
+  type: 'article',
+});
+
+const MATRIX_ROWS = [
+  { unit: '1 km/h', from: 'kmh' as const },
+  { unit: '1 mph', from: 'mph' as const },
+  { unit: '1 knot', from: 'knots' as const },
+  { unit: '1 m/s', from: 'ms' as const },
+];
+
+const FAQS = [
+  {
+    question: 'What is the SI standard unit for speed?',
+    answer:
+      'Meters per second (m/s) is the official International System (SI) derived unit of speed. All other fixed speed units can be defined mathematically relative to m/s.',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Speed Units Explained: km/h, mph, m/s, Knots',
-    description:
-      'Comprehensive guide explaining all major speed units (km/h, mph, m/s, knots, Mach), their physical formulas, historical origins, and conversion factors.',
+  {
+    question: 'Why does Mach change with altitude and temperature while km/h does not?',
+    answer:
+      'Mach is a dimensionless ratio comparing an object’s speed to the local speed of sound. Because sound travels faster in warm air (around 343 m/s or 1,235 km/h at 20°C sea level) and slower in cold high-altitude air (around 295 m/s or 1,062 km/h at 11 km altitude), Mach 1 does not represent a single fixed km/h number.',
   },
-};
+  {
+    question: 'Which speed unit is the largest?',
+    answer:
+      'For an identical numerical value (1 unit), 1 m/s (3.6 km/h) is larger than 1 knot (1.852 km/h), which is larger than 1 mph (1.609344 km/h), which is larger than 1 km/h.',
+  },
+];
+
+const REFERENCES = [
+  {
+    title: 'The International System of Units (SI Brochure, 9th ed.)',
+    source: 'BIPM (International Bureau of Weights and Measures)',
+    url: 'https://www.bipm.org/en/publications/si-brochure',
+    note: 'Authoritative SI definition of meters per second (m/s) and accepted non-SI units (nautical mile and knot)',
+  },
+  {
+    title: 'NIST Special Publication 811 — Guide for the Use of the International System of Units (SI)',
+    source: 'National Institute of Standards and Technology (NIST)',
+    url: 'https://www.nist.gov/pml/special-publication-811',
+    note: 'Exact conversion factors: 1 mile = 1,609.344 m and 1 nautical mile = 1,852 m',
+  },
+  {
+    title: 'What is the difference between a nautical mile and a knot?',
+    source: 'NOAA National Ocean Service',
+    url: 'https://oceanservice.noaa.gov/facts/nautical-mile-knot.html',
+    note: 'Defines nautical miles per hour for marine and aviation navigation',
+  },
+  {
+    title: 'Speed limits',
+    source: 'GOV.UK (UK Government)',
+    url: 'https://www.gov.uk/speed-limits',
+    note: 'Official UK road speed limits in miles per hour (mph)',
+  },
+  {
+    title: '49 CFR § 571.101 (FMVSS 101 — Controls and Displays)',
+    source: 'U.S. Electronic Code of Federal Regulations (eCFR)',
+    url: 'https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571/subpart-B/section-571.101',
+    note: 'Official U.S. requirement for mph speedometer displays',
+  },
+];
 
 export default function SpeedUnitsExplainedPage() {
-  const baseUrl = getBaseUrl();
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: 'Speed Units Explained: km/h, mph, m/s, Knots & Mach',
-    description:
-      'Comprehensive guide explaining all major speed units (km/h, mph, m/s, knots, Mach), their physical formulas, historical origins, and conversion factors.',
-    url: `${baseUrl}/guides/speed-units-explained`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${baseUrl}/guides/speed-units-explained`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Speedometer',
-      url: baseUrl,
-    },
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: baseUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Guides',
-        item: `${baseUrl}/guides`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'Speed Units Explained',
-        item: `${baseUrl}/guides/speed-units-explained`,
-      },
-    ],
-  };
-
   return (
-    <article className="py-12 md:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <div className="container-main max-w-3xl">
-        <nav className="text-xs mb-6" aria-label="Breadcrumb" style={{ color: 'var(--text-tertiary)' }}>
-          <Link href="/" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Home
-          </Link>
-          <span className="mx-2">›</span>
-          <Link href="/guides" className="no-underline hover:underline" style={{ color: 'var(--text-tertiary)' }}>
-            Guides
-          </Link>
-          <span className="mx-2">›</span>
-          <span style={{ color: 'var(--text-secondary)' }}>Speed Units Explained</span>
-        </nav>
+    <GuideLayout
+      breadcrumbLabel="Speed Units Explained"
+      path="/guides/speed-units-explained"
+      title="Speed Units Explained — km/h, mph, m/s, Knots & Mach"
+      headline="Speed Units Explained: km/h, mph, m/s, Knots &amp; Mach"
+      lead="Different industries and countries measure speed differently. Here is how road, marine, aviation, and scientific units relate mathematically."
+      description={PAGE_DESCRIPTION}
+      faqs={FAQS}
+      references={REFERENCES}
+      ctaTitle="Convert Any Speed Unit Instantly"
+      ctaDescription="Jump straight to our multi-unit speed converter or test live velocity with GPS."
+      ctaHref="/speed-converter"
+      ctaLabel="Open Speed Converter →"
+      secondaryCtaHref="/speedometer"
+      secondaryCtaLabel="GPS Speedometer"
+      relatedLinks={[
+        { href: '/speed-converter/kmh-to-mph', label: 'km/h to mph' },
+        { href: '/speed-converter/mph-to-kmh', label: 'mph to km/h' },
+        { href: '/speed-converter/knots-to-kmh', label: 'Knots to km/h' },
+        { href: '/speed-converter/mps-to-kmh', label: 'm/s to km/h' },
+        { href: '/guides/kmh-vs-mph', label: 'km/h vs mph' },
+        { href: '/guides/what-are-knots', label: 'What Are Knots?' },
+      ]}
+    >
+      <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.18)' }}>
+        <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-text)' }}>Quick Overview</p>
+        <p>
+          <strong>km/h (kph)</strong> and <strong>mph</strong> dominate road transportation; <strong>knots</strong> govern ships, aircraft, and marine weather; <strong>m/s</strong> is the scientific SI standard; and <strong>Mach</strong> measures supersonic flight relative to the local speed of sound.
+        </p>
+      </div>
 
-        <header className="mb-10">
-          <p className="text-sm font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--brand-primary)' }}>
-            Guide
-          </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text-primary)' }}>
-            Speed Units Explained: km/h, mph, m/s, Knots &amp; Mach
-          </h1>
-          <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Speed is the rate at which an object covers distance over time. While the fundamental physical quantity remains identical,
-            different industries and global regions rely on different measurement systems. Here is an authoritative guide to every major speed unit.
-          </p>
-        </header>
-
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          {/* Quick Overview */}
-          <div
-            className="rounded-xl p-5"
-            style={{ backgroundColor: 'rgba(0,212,170,0.06)', border: '1px solid rgba(0,212,170,0.15)' }}
-          >
-            <p className="font-semibold mb-1 text-sm" style={{ color: 'var(--brand-primary)' }}>
-              Physical Dimension of Speed
-            </p>
-            <p>
-              In physics, speed is a scalar quantity with the dimensional formula <strong>[L][T]<sup>&minus;1</sup></strong> (Length divided by Time).
-              The official International System of Units (SI) base unit for speed is <strong>meters per second (m/s)</strong>.
-              All other speed units (km/h, mph, knots) are converted using fixed linear ratios relative to m/s.
-            </p>
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>The Four Core Fixed Speed Units</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl p-5 border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+            <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--brand-text)' }}>km/h (Kilometers per Hour)</h3>
+            <p className="mb-2">Standard metric road unit used in over 180 countries (often written kph or kmh). 1 km/h = 1,000 m / 3,600 s ≈ 0.2778 m/s.</p>
+            <Link href="/speed-converter/kmh-to-mph" className="text-xs font-medium underline" style={{ color: 'var(--brand-text)' }}>
+              Convert km/h to mph →
+            </Link>
           </div>
-
-          {/* Section 1: Detailed Breakdown of Units */}
-          <section>
-            <h2 className="text-xl font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
-              In-Depth Breakdown of Primary Speed Units
-            </h2>
-
-            <div className="space-y-4">
-              <div
-                className="p-5 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-base" style={{ color: 'var(--brand-primary)' }}>
-                    Kilometers per Hour (km/h)
-                  </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    1 km/h = 1/3.6 m/s
-                  </span>
-                </div>
-                <p className="mb-2">
-                  <strong>Domain:</strong> Global automotive travel, road speed limits, cycling, and consumer weather reports across more than 180 countries.
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Adopted universally throughout Continental Europe, Asia, Africa, Australasia, and the Americas (with the exception of the US and UK).
-                  Because the kilometer is defined as 1,000 meters and an hour has 3,600 seconds, converting between m/s and km/h simply requires dividing or multiplying by 3.6.
-                </p>
-              </div>
-
-              <div
-                className="p-5 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-base" style={{ color: 'var(--brand-primary)' }}>
-                    Miles per Hour (mph)
-                  </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    1 mph = 0.44704 m/s
-                  </span>
-                </div>
-                <p className="mb-2">
-                  <strong>Domain:</strong> Road traffic speed limits and vehicle instrumentation in the United States, the United Kingdom, and select overseas territories.
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Defined using the international statute mile of exactly 5,280 feet or 1,609.344 meters (standardized in 1959).
-                  One mile per hour equals exactly 1.609344 km/h. Motorists in mph-standard countries frequently convert to km/h when traveling abroad.
-                </p>
-              </div>
-
-              <div
-                className="p-5 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-base" style={{ color: 'var(--brand-primary)' }}>
-                    Knots (kn / kt)
-                  </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    1 knot = 1.852/3.6 m/s
-                  </span>
-                </div>
-                <p className="mb-2">
-                  <strong>Domain:</strong> Commercial maritime shipping, naval operations, air traffic control, and civil aviation navigation.
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  One knot equals one nautical mile per hour (exactly 1.852 km/h). Because one nautical mile corresponds to one minute of latitude
-                  along Earth&apos;s meridians, traveling at 1 knot corresponds directly to traveling 1 minute of latitude in 1 hour, making course plotting
-                  on navigational charts straightforward.
-                </p>
-              </div>
-
-              <div
-                className="p-5 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-base" style={{ color: 'var(--brand-primary)' }}>
-                    Meters per Second (m/s)
-                  </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    SI Base Unit
-                  </span>
-                </div>
-                <p className="mb-2">
-                  <strong>Domain:</strong> Physics, aerodynamics, fluid dynamics, ballistics, meteorology wind velocities, and athletic track sprint pacing.
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  As the SI base unit, m/s integrates without conversion factors into standard physical formulas such as kinetic energy
-                  (<code>E = &frac12;mv&sup2;</code>) and momentum (<code>p = mv</code>). A wind speed of 10 m/s equals a brisk 36 km/h (22.4 mph).
-                </p>
-              </div>
-
-              <div
-                className="p-5 rounded-xl border"
-                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-base" style={{ color: 'var(--brand-primary)' }}>
-                    Mach Number (M)
-                  </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    Dimensionless Ratio
-                  </span>
-                </div>
-                <p className="mb-2">
-                  <strong>Domain:</strong> High-speed aviation, supersonic flight, ballistics, and aerospace rocketry.
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Unlike fixed-distance units, Mach number is a dimensionless ratio comparing vehicle speed to the local speed of sound
-                  (<code>M = v / a</code>). Because the speed of sound in air depends on temperature (approximately 343 m/s or 1,235 km/h at 20&deg;C,
-                  falling to ~295 m/s at high altitude in &minus;50&deg;C air), a vehicle flying at Mach 1 travels at different ground speeds depending
-                  on ambient atmospheric conditions.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 2: Benchmark Comparison Table */}
-          <section>
-            <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Speed Comparison Across Everyday Benchmarks
-            </h2>
-            <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Scenario</th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>km/h</th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>mph</th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>knots</th>
-                    <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>m/s</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Brisk Walking', '5.0 km/h', '3.1 mph', '2.7 kn', '1.39 m/s'],
-                    ['City Cycling', '20.0 km/h', '12.4 mph', '10.8 kn', '5.56 m/s'],
-                    ['Urban Speed Limit', '50.0 km/h', '31.1 mph', '27.0 kn', '13.89 m/s'],
-                    ['Highway Cruise', '100.0 km/h', '62.1 mph', '54.0 kn', '27.78 m/s'],
-                    ['High-Speed Rail (TGV/Shinkansen)', '300.0 km/h', '186.4 mph', '162.0 kn', '83.33 m/s'],
-                    ['Commercial Airliner (Cruise)', '900.0 km/h', '559.2 mph', '486.0 kn', '250.00 m/s'],
-                    ['Speed of Sound (Air at 20°C)', '1,234.8 km/h', '767.3 mph', '666.7 kn', '343.00 m/s'],
-                  ].map(([scen, kmh, mph, kn, ms], i) => (
-                    <tr
-                      key={scen}
-                      style={{
-                        borderTop: '1px solid var(--border-primary)',
-                        backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)',
-                      }}
-                    >
-                      <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--text-primary)' }}>{scen}</td>
-                      <td className="px-4 py-2.5">{kmh}</td>
-                      <td className="px-4 py-2.5">{mph}</td>
-                      <td className="px-4 py-2.5">{kn}</td>
-                      <td className="px-4 py-2.5">{ms}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* CTA Box */}
-          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h3 className="font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-              Convert Between Any of These Units
-            </h3>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Use our interactive multi-unit speed converter with verified mathematical factors.
-            </p>
-            <div className="flex justify-center gap-3 flex-wrap">
-              <Link
-                href="/speed-converter"
-                className="px-5 py-2.5 rounded-xl font-semibold text-sm no-underline"
-                style={{ backgroundColor: 'var(--brand-primary)', color: '#000' }}
-              >
-                Browse Speed Converters →
-              </Link>
-              <Link
-                href="/speedometer"
-                className="px-5 py-2.5 rounded-xl font-semibold text-sm no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
-              >
-                Live GPS Speedometer
-              </Link>
-            </div>
+          <div className="rounded-xl p-5 border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+            <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--brand-text)' }}>mph (Miles per Hour)</h3>
+            <p className="mb-2">Imperial road unit in the US and UK. 1 international mile = 1,609.344 m, so 1 mph = 1.609344 km/h = 0.44704 m/s exact.</p>
+            <Link href="/speed-converter/mph-to-kmh" className="text-xs font-medium underline" style={{ color: 'var(--brand-text)' }}>
+              Convert mph to km/h →
+            </Link>
           </div>
-
-          {/* Related Guides */}
-          <div className="pt-6" style={{ borderTop: '1px solid var(--border-primary)' }}>
-            <h3 className="font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-              Related Guides
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/guides/kmh-vs-mph"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                km/h vs mph
-              </Link>
-              <Link
-                href="/guides/what-are-knots"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                What Are Knots?
-              </Link>
-              <Link
-                href="/guides/how-gps-speed-works"
-                className="px-4 py-2 rounded-lg text-sm font-medium no-underline"
-                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-              >
-                How GPS Speed Works
-              </Link>
-            </div>
+          <div className="rounded-xl p-5 border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+            <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--brand-text)' }}>Knots (Nautical Miles per Hour)</h3>
+            <p className="mb-2">Aviation and marine standard tied to Earth’s latitude geometry. 1 knot = 1.852 km/h exact ≈ 1.15078 mph.</p>
+            <Link href="/speed-converter/knots-to-kmh" className="text-xs font-medium underline" style={{ color: 'var(--brand-text)' }}>
+              Convert knots to km/h →
+            </Link>
+          </div>
+          <div className="rounded-xl p-5 border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-primary)' }}>
+            <h3 className="font-semibold text-base mb-1" style={{ color: 'var(--brand-text)' }}>m/s (Meters per Second)</h3>
+            <p className="mb-2">The SI base unit for physics, fluid dynamics, and browser GPS sensors. 1 m/s = 3.6 km/h exact ≈ 2.23694 mph.</p>
+            <Link href="/speed-converter/mps-to-kmh" className="text-xs font-medium underline" style={{ color: 'var(--brand-text)' }}>
+              Convert m/s to km/h →
+            </Link>
           </div>
         </div>
-      </div>
-    </article>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>What About Mach Numbers?</h2>
+        <p>
+          In aerodynamics and high-speed aviation, <strong>Mach</strong> expresses speed as a ratio relative to the local speed of sound rather than a fixed distance per time. At standard sea-level dry air (20°C / 68°F), Mach 1 equals roughly <strong>343 m/s</strong>, <strong>1,235 km/h</strong>, or <strong>767 mph</strong>. At commercial cruising altitude near the tropopause (around 36,000 ft / 11 km, −56.5°C in the International Standard Atmosphere), sound slows to roughly 295 m/s, so Mach 0.85 corresponds to approximately 903 km/h (488 knots). Because Mach varies with atmospheric temperature, our interactive calculator focuses on exact fixed-ratio units (km/h, mph, knots, m/s).
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>Complete Unit Conversion Matrix</h2>
+        <div className="rounded-xl overflow-x-auto border" style={{ borderColor: 'var(--border-primary)' }}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <th className="px-4 py-3 text-left font-semibold" style={{ color: 'var(--text-primary)' }}>Base Unit</th>
+                <th className="px-4 py-3 text-right font-semibold" style={{ color: 'var(--text-primary)' }}>km/h</th>
+                <th className="px-4 py-3 text-right font-semibold" style={{ color: 'var(--text-primary)' }}>mph</th>
+                <th className="px-4 py-3 text-right font-semibold" style={{ color: 'var(--text-primary)' }}>knots</th>
+                <th className="px-4 py-3 text-right font-semibold" style={{ color: 'var(--text-primary)' }}>m/s</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MATRIX_ROWS.map((row, i) => (
+                <tr key={row.unit} style={{ borderTop: '1px solid var(--border-primary)', backgroundColor: i % 2 === 0 ? 'var(--bg-card)' : 'var(--bg-secondary)' }}>
+                  <td className="px-4 py-2.5 font-semibold" style={{ color: 'var(--text-primary)' }}>{row.unit}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{formatConversion(convert(1, row.from, 'kmh'), 4)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{formatConversion(convert(1, row.from, 'mph'), 4)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{formatConversion(convert(1, row.from, 'knots'), 4)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{formatConversion(convert(1, row.from, 'ms'), 4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </GuideLayout>
   );
 }

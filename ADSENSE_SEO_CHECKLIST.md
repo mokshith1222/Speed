@@ -1,28 +1,16 @@
 # AdSense and SEO deployment checklist
 
-This project has SEO and content-structure improvements, but these changes do not guarantee AdSense approval or a particular search ranking/traffic level.
+This project includes technical SEO, calculator accuracy, content depth, and AdSense-compliance improvements. Search rankings, organic traffic, and AdSense approval are goals and cannot be guaranteed by code changes alone.
 
 ## Before deploying
 
-1. Confirm that `https://speed-green.vercel.app` is the intended production hostname. If you connect a custom domain, set `NEXT_PUBLIC_SITE_URL` in Vercel to that exact HTTPS origin.
-2. Confirm that `contact@speedometer.tools` is monitored and that the address belongs to the site operator. Update the Contact and Privacy pages if it is not.
-3. Check every privacy/cookie statement against the services actually enabled in the deployed build. Do not claim analytics or advertising is active unless its scripts are installed.
-4. Test all converter combinations and the GPS speedometer on desktop and mobile.
-5. Check `/robots.txt` and `/sitemap.xml` after deployment. Submit the sitemap in Google Search Console.
-6. Use Search Console URL Inspection to check canonical selection, crawlability, and indexing for important pages.
-7. Run Lighthouse/PageSpeed Insights on the homepage, speedometer, and converter pages. Fix real Core Web Vitals and accessibility issues.
-8. Apply to AdSense only after reviewing Google's current programme policies and ensuring the site has useful, original content and clear navigation.
-9. Add `ads.txt` only after AdSense provides the exact publisher record. Never guess or invent a publisher ID.
-10. If serving ads to visitors in regions requiring consent, configure a Google-certified consent management platform as required by Google's current policy.
-
-## Changes in this update
-
-- Set the canonical fallback origin to the supplied live Vercel URL (`https://speed-green.vercel.app`). Vercel production URL and `NEXT_PUBLIC_SITE_URL` environment overrides remain supported.
-- Removed an absolute “No tracking” claim from the homepage privacy feature; the revised wording specifically describes GPS processing.
-- Updated privacy and cookie policy language to distinguish optional services from services actually enabled in a deployment.
-- Improved conversion-page title and description wording and made the `kph` synonym visible in km/h conversion table headings.
-- Made homepage conversion links derive from all conversion pairs, so the homepage exposes all 12 supported pair pages rather than only four.
-
-## Traffic expectations
-
-No code change can guarantee 1,000 organic clicks per day. Monitor Search Console impressions, clicks, CTR, average position, and indexed pages over time. Prioritize genuinely useful pages that satisfy search intent; avoid publishing large sets of near-duplicate pages.
+1. Confirm that `https://speed-green.vercel.app` is the intended production hostname (or set `NEXT_PUBLIC_SITE_URL` in Vercel to your exact custom HTTPS origin).
+2. Confirm that `mokshithnaik932@gmail.com` is actively monitored and belongs to the site operator. Update `CONTACT_EMAIL` in `lib/site-config.ts` if you use another email address.
+3. Never invent an AdSense publisher ID. Leave `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` unset until Google AdSense assigns your real `ca-pub-XXXXXXXXXXXXXXXX` ID. Once assigned, setting `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` automatically enables:
+   - The official AdSense `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=...">` tag in `app/layout.tsx`
+   - Valid `/ads.txt` output (`google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`) via `app/ads.txt/route.ts`
+4. Before serving personalized or non-personalized ads to visitors in the EEA, UK, or Switzerland, configure a Google-certified Consent Management Platform (CMP) in AdSense or your deployment.
+5. Keep ad placement safe: do not place ads adjacent to the GPS speedometer `Start`/`Pause`/`Stop` controls, fullscreen mode, or legal/404 pages.
+6. Run `npm install`, `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` before deploying.
+7. After deploying, verify `/robots.txt`, `/sitemap.xml`, and `/ads.txt` (returns 404 until `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` is configured) and submit the sitemap in Google Search Console.
+8. Inspect `/speed-converter/kmh-to-mph`, `/speed-converter/mph-to-kmh`, `/speed-converter/knots-to-kmh`, `/speed-converter/mps-to-kmh`, and `/speedometer` with Google Search Console URL Inspection and Rich Results / PageSpeed Insights.
